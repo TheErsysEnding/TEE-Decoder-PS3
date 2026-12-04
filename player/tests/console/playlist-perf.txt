@@ -1,0 +1,21 @@
+# TEE Media Player PS3 - console run "perf": the targets 1080p60 / 1440p60 / 4K30 for VP9 and HEVC (and stress cases),
+# each with sound, from tools/media/mkperf.sh - played to the end without screenshots or the statistics overlay (a
+# screenshot stalls the UI thread); then seeks and pauses under load. The figures: the "test:" lines of the log
+# (decode rate, dropped pictures, A/V offset each second; a result line per file). The run: run_console.sh perf.
+HOME 2
+/dev_hdd0/tmp/teemp/media/vp9_1080p60_hard12.webm 40
+/dev_hdd0/tmp/teemp/media/vp9_1440p60_blizzard.webm 40
+/dev_hdd0/tmp/teemp/media/vp9_1440p60_elden.webm 70
+/dev_hdd0/tmp/teemp/media/vp9_4k30_forest.webm 40
+/dev_hdd0/tmp/teemp/media/vp9_4k30_london.webm 40
+/dev_hdd0/tmp/teemp/media/vp9_4k30_fireworks.webm 40
+/dev_hdd0/tmp/teemp/media/hevc_1080p60_costa8.mp4 40
+/dev_hdd0/tmp/teemp/media/hevc_1080p60_elden20.mkv 40
+/dev_hdd0/tmp/teemp/media/hevc_1440p60_blizzard15.mkv 40
+/dev_hdd0/tmp/teemp/media/hevc_1440p60_blizzard35.mkv 40
+/dev_hdd0/tmp/teemp/media/hevc_4k30_forest20.mkv 40
+/dev_hdd0/tmp/teemp/media/hevc_4k30_london20.mp4 40
+/dev_hdd0/tmp/teemp/media/hevc_4k30_forest50.mkv 40
+/dev_hdd0/tmp/teemp/media/vp9_1440p60_elden.webm 40 RIGHT@8 L1@14 LEFT@20 OK@24 OK@26
+/dev_hdd0/tmp/teemp/media/hevc_4k30_forest20.mkv 30 RIGHT@4 LEFT@8 OK@10 OK@12
+HOME 2 SHOT@1

@@ -1,0 +1,46 @@
+!!ARBfp1.0
+OPTION NV_fragment_program2;
+# shape.fpasm - TEE Media Player PS3, the renderer's SHAPE program: rounded rectangle or triangle with a vertical
+# gradient, soft edge and stroke. src/render/rshade.h: rs_prog_shape = rs_rrect, rs_tri, rs_ring, rs_cover,
+# rs_gradient, step by step (the rules: fill.fpasm).
+#   f[TEX0] = (px, py, g, -)   p relative to the centre (display pixels), g the gradient's parameter
+#   f[TEX1] = (hx, hy, r, iw)  half size, corner radius, 1 / the edge's width
+#   f[TEX2] = (e0, e1, e2, s)  a triangle's edge distances, the stroke's width
+#   f[TEX3] / f[TEX4]          top / bottom colour
+#const c[0] = 0 1e-12 -2 3
+#const c[1] = 0.5 0 0 0
+OUTPUT oCol = result.color;
+# rs_rrect: q = (|p| - h) + r
+MOVR R1, f[TEX1];
+ADDR R2.xy, |f[TEX0]|, -R1;
+ADDR R2.xy, R2, R1.z;
+# m = max(q, 0);  l2 = m . m;  rq = rsq(max(l2, tiny))
+MAXR R3.xy, R2, c[0].x;
+DP2R R3.z, R3, R3;
+MAXR R3.w, R3.z, c[0].y;
+RSQR R3.w, R3.w;
+# in = min(max(q.x, q.y), 0);  d = (l2 * rq + in) - r
+MAXR R2.z, R2.x, R2.y;
+MINR R2.z, R2.z, c[0].x;
+MADR R2.w, R3.z, R3.w, R2.z;
+ADDR R2.w, R2.w, -R1.z;
+# rs_tri: d = max(d, max(max(e0, e1), e2))
+MOVR R4, f[TEX2];
+MAXR R4.x, R4.x, R4.y;
+MAXR R4.x, R4.x, R4.z;
+MAXR R2.w, R2.w, R4.x;
+# rs_ring: d = max(d, -d - s)
+ADDR R4.y, -R2.w, -R4.w;
+MAXR R2.w, R2.w, R4.y;
+# rs_cover: t = sat(-d * iw + 0.5);  coverage = (t * -2 + 3) * (t * t)
+MADR_SAT R3.x, -R2.w, R1.w, c[1].x;
+MADR R3.y, R3.x, c[0].z, c[0].w;
+MULR R3.z, R3.x, R3.x;
+MULR R3.x, R3.y, R3.z;
+# rs_gradient (the instructions of fill.fpasm), times the coverage
+MOVR_SAT R1.x, f[TEX0].z;
+MOVR R4, f[TEX3];
+ADDR R2, f[TEX4], -R4;
+MADR R4, R2, R1.x, R4;
+MULR oCol, R4, R3.x;
+END

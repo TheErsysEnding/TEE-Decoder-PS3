@@ -1,0 +1,15 @@
+!!ARBfp1.0
+OPTION NV_fragment_program2;
+# fill.fpasm - TEE Media Player PS3, the renderer's FILL program: the inside of a large shape, where the coverage is
+# exactly 1 - the vertical gradient alone. src/render/rshade.h: rs_prog_fill (rs_gradient).
+#   f[TEX0].z = g   f[TEX3] = top   f[TEX4] = bottom (premultiplied, the opacity in)
+# The rules of every program here (cgcomp -a and the RSX, see TEE VP9's RSX research): fp32 instructions (suffix R)
+# and registers only, at most one input register (f[...]) and one constant block (c[n]) an instruction, the result in
+# oCol (R0) last; texture coordinates are not declared (all four components arrive); no SUB, ABS, DIV, CMP, LRP
+# (cgcomp drops or rewrites them) - ADD with a negated source, |x| source modifiers instead.
+OUTPUT oCol = result.color;
+MOVR_SAT R1.x, f[TEX0].z;
+MOVR R2, f[TEX3];
+ADDR R3, f[TEX4], -R2;
+MADR oCol, R3, R1.x, R2;
+END

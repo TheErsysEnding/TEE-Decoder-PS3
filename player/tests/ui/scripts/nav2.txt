@@ -1,0 +1,9 @@
+# nav2.txt - G2 of leaves 1.7 / 2.4: the app started again on nav1's data folder must come up with nav1's settings
+wait 2600
+press right
+press right
+press right               # Settings (English now; the gallery's card is the first)
+wait 300
+press ok
+wait 900
+end

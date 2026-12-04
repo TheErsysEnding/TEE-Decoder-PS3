@@ -1,0 +1,12 @@
+yt299.264: 1 CABAC + 3 pixel SPEs (simulated), 2000 pictures in 23.4 s (85.6 pictures/s on this Mac), 2000 output, 0 differ from the reference, 0 unchecked, output order errors 0, arena 134 MB
+  pixel jobs: 34.98 ms each (Mac, plain C), of that row ends 7.28 ms, waiting for references 0.246 ms; 49735 progress reads came too early (at most 862 in one picture); P 932 B 1060 I 8
+  SPE 0 (CABAC): 2000 jobs, busy 6% of the run, of that waiting 0%
+exit 0
+yt299.264: 1 CABAC + 5 pixel SPEs (simulated), 2000 pictures in 14.2 s (141.3 pictures/s on this Mac), 2000 output, 0 differ from the reference, 0 unchecked, output order errors 0, arena 118 MB
+  pixel jobs: 35.32 ms each (Mac, plain C), of that row ends 7.30 ms, waiting for references 0.580 ms; 114216 progress reads came too early (at most 1018 in one picture); P 932 B 1060 I 8
+  SPE 0 (CABAC): 2000 jobs, busy 9% of the run, of that waiting 0%
+exit 0
+yt299.264: 2 CABAC + 3 pixel SPEs (simulated), 1500 pictures in 17.6 s (85.3 pictures/s on this Mac), 1500 output, 0 differ from the reference, 0 unchecked, output order errors 0, arena 110 MB
+  pixel jobs: 35.11 ms each (Mac, plain C), of that row ends 7.28 ms, waiting for references 0.337 ms; 53457 progress reads came too early (at most 932 in one picture); P 702 B 792 I 6
+  SPE 0 (CABAC): 1470 jobs, busy 5% of the run, of that waiting 0%
+exit 0

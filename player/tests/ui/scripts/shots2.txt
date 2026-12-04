@@ -1,0 +1,125 @@
+# shots2.txt - G1 of leaf 2.4: the V0.0.2 screens and states (player/tests/ui/shots.mjs names what each must show):
+# home with the gallery card and the note for new files, the gallery's three tabs (folders, new marks, the folder of
+# 500 clips, a folder inside a folder), the music player (playing, paused, shuffle / repeat), the mini bar on the
+# gallery and home, (leaf 2.7) a picture in the viewer with the mini bar, a video from the gallery (the music stops),
+# a title that cannot be played. The library of the fixture's internal disk (mkfixture.sh); FAKE_LIBRARY_LATE
+# (late.txt) makes two videos appear 8 s after the start and a title 16 s after it - while the app runs, at the first
+# look after that.
+wait 4000                 # start -> home, the library's first look
+shot 22-home-gallery.png
+wait 7000                 # the two videos have come (the look after 8 s): the note "2 neue Videos"
+shot 23-home-news.png
+wait 11500                # (the title of 16 s and its note have come and gone)
+press ok                  # the gallery: Videos, focus Serien
+wait 1300
+shot 24-gallery-videos.png
+press down                # Costa Rica 4K (6/13)
+press right
+press right
+press right
+press right               # Neu im Dezember (10/13): new
+wait 900
+shot 25-gallery-new.png
+press up                  # Costa Rica (QuickTime) (5/13)
+press left
+press left                # Viele Clips (3/13)
+press ok                  # the 500 clips
+wait 1300
+press down
+press down
+press down
+press down
+press down
+press down
+press down
+press down                # Clip 041 (41/500)
+wait 1100
+shot 26-gallery-long.png
+press back                # up: Viele Clips
+wait 900
+press left
+press left                # Serien (1/13)
+press ok                  # Serien: Staffel 1, Staffel 2
+wait 900
+press ok                  # Staffel 1: Folge 1, Folge 2, Folge 10
+wait 1100
+shot 27-gallery-folder.png
+press back
+wait 600
+press back                # Videos, focus Serien
+wait 800
+press r1                  # Musik: Nachtfahrt, Singles, Intro, Neuer Morgen (new)
+wait 1100
+press down
+press down
+press down                # Neuer Morgen (4/4)
+wait 900
+shot 28-gallery-music.png
+press up
+press up
+press up                  # Nachtfahrt (1/4)
+press ok                  # the album
+wait 1100
+shot 29-gallery-album.png
+press ok                  # 01 Lichter der Stadt: the music player
+wait 2200
+shot 30-music-playing.png
+press ok                  # pause
+wait 1000
+shot 31-music-paused.png
+press ok                  # on again
+press triangle            # shuffle on
+press square              # repeat all
+press square              # repeat one
+wait 900
+shot 32-music-modes.png
+press square              # repeat off
+press triangle            # shuffle off
+wait 400
+press back                # the gallery: the music plays on
+wait 1100
+shot 33-gallery-minibar.png
+press back                # Musik
+wait 800
+press r1                  # Bilder
+wait 1100
+shot 34-gallery-pictures.png
+press right
+press right               # Familie.png (3/6)
+press ok                  # the viewer (leaf 2.7): Familie.png (1/4), the music's mini bar
+wait 900
+shot 35-viewer-music.png
+press back                # the gallery at Familie.png
+wait 900
+press back                # home: the music plays on
+wait 1100
+shot 36-home-minibar.png
+press down                # the mini bar has the focus
+wait 700
+shot 37-home-minibar-focus.png
+press up
+wait 400
+press ok                  # the gallery (Bilder)
+wait 1000
+press l1
+press l1                  # Videos, focus Serien
+wait 1000
+press down                # Costa Rica 4K (6/13)
+press right               # Elden Ring – 1440p60 (7/13)
+wait 600
+press ok                  # the video: the music stops
+wait 2600
+shot 38-player-from-gallery.png
+press back
+wait 1200
+shot 39-gallery-after-video.png
+press r1                  # Musik
+wait 900
+press down                # Singles (2/4)
+press ok
+wait 1100
+press ok                  # Alte Liebe.mp3: not playable yet - the warning
+wait 700
+shot 40-music-unplayable.png
+wait 4400
+end

@@ -1,0 +1,127 @@
+# shots.txt - G1 of leaves 1.7 / 2.4: a screenshot of every screen and state of V0.0.1 (player/tests/ui/shots.mjs
+# names what each must show; shots2.txt, shots3.txt and shots-empty.txt the V0.0.2 ones). The fixture's volumes
+# (mkfixture.sh): USB 1 = Filme/ (13 media, sorted), Musik/ (empty), Serien/, three files; the internal disk with the
+# media library. FAKE_PLAYER_FAIL=Konzert:1200 makes "Konzert im Park (HEVC).mkv" fail while it plays. Since V0.0.2
+# the home screen's first card is the gallery: one step right to USB 1.
+wait 900
+shot 01-start.png
+wait 1700
+shot 02-home.png
+press right               # USB 1 (the gallery's card is the first)
+press ok                  # USB 1
+wait 1300
+shot 03-browser-root.png
+press ok                  # Filme
+wait 1000
+press down
+press down                # Elden Ring – 1440p60.webm (3/13)
+wait 1300
+shot 04-browser-playable.png
+press r1                  # a page down: Urlaub 2019 (H.264).mp4 (11/13)
+wait 1300
+shot 05-browser-unplayable.png
+press ok                  # not playable: the error toast
+wait 600
+shot 06-toast.png
+wait 4200
+press l1                  # a page up: 3/13
+press up
+press up
+press down
+press down
+press down
+press down                # Kinoabend (AC-3).mkv (5/13): plays without sound
+wait 1300
+shot 07-browser-nosound.png
+press back                # up: USB 1, focus on Filme
+wait 900
+press down                # Musik
+wait 900
+shot 08-browser-folder.png
+press ok                  # Musik: empty
+wait 1100
+shot 09-browser-empty.png
+press back
+wait 900
+press up                  # Filme
+press ok
+wait 1100
+press down
+press down                # Elden Ring – 1440p60.webm
+wait 700
+press ok                  # play
+wait 2000
+shot 10-player-playing.png
+press ok                  # pause
+wait 800
+shot 11-player-paused.png
+press triangle            # the statistics
+wait 700
+shot 12-player-stats.png
+press ok                  # on
+wait 200
+press right
+press right               # seek +20 s (to the end less 1 s)
+wait 150
+shot 13-player-seeking.png
+wait 2300
+shot 14-player-end.png
+wait 2500                 # back to the browser by itself
+press back
+wait 900
+press back                # home
+wait 900
+press right
+press right               # Einstellungen
+press ok
+wait 1100
+shot 15-settings.png
+press back
+wait 900
+press right               # Info
+press ok
+wait 1100
+shot 16-info.png
+press back
+wait 900
+press back                # the quit dialog
+wait 700
+shot 17-dialog.png
+press back                # no
+wait 600
+press left
+press ok                  # Einstellungen
+wait 900
+press down
+press down
+press down
+press down                # Sprache
+wait 600
+press right               # English
+wait 900
+shot 18-settings-en.png
+press back
+wait 1000
+shot 19-home-en.png
+press left
+press left                # USB 1
+press ok
+wait 1100
+press ok                  # Filme
+wait 1000
+press r1
+press down
+press down                # Urlaub 2019 (H.264).mp4 (11/13)
+wait 1300
+shot 20-browser-en.png
+press up
+press up
+press up
+press up
+press up                  # Konzert im Park (HEVC).mkv (6/13)
+wait 600
+press ok                  # plays, then fails (FAKE_PLAYER_FAIL)
+wait 3100
+shot 21-player-error.png
+wait 500
+end

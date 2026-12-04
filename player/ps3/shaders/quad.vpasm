@@ -1,0 +1,25 @@
+!!ARBvp1.0
+OPTION NV_vertex_program3;
+# quad.vpasm - TEE Media Player PS3, the renderer's one vertex program (src/plat/ps3/render_rsx.c): a quad's corner
+# from display pixels to clip space, its five attributes passed on to the fragment program unchanged (all four
+# components: the fragment programs do not declare their texture coordinates, so the RSX delivers z and w too).
+# After TEE VP9's vp_w2.vpasm (rsx-probe), which runs on the console.
+#   attrib 0  = (x, y)  display pixels; attrib 8 .. 12 = TEX0 .. TEX4 (src/render/rshade.h's mp_rvtx)
+#   c[0] = (1/2048, 1/2048, 0, 0)   c[1] = (-1, -1, 0, 1): with the viewport's scale = offset = (2048, 2048, 0.5, 0)
+#   the window position is the pixel position itself, exactly for whole numbers ("Weg B" of the RSX research)
+#var float4 position : $vin.POSITION : ATTR0 : 0 : 1
+#var float4 attr0 : $vin.TEXCOORD0 : ATTR8 : 1 : 1
+#var float4 attr1 : $vin.TEXCOORD1 : ATTR9 : 2 : 1
+#var float4 attr2 : $vin.TEXCOORD2 : ATTR10 : 3 : 1
+#var float4 attr3 : $vin.TEXCOORD3 : ATTR11 : 4 : 1
+#var float4 attr4 : $vin.TEXCOORD4 : ATTR12 : 5 : 1
+#var float4 posScale :  : c[0] : 6 : 1
+#var float4 posOffset :  : c[1] : 7 : 1
+MUL R0, vertex.attrib[0].xyxy, c[0];
+ADD result.position, R0, c[1];
+MOV result.texcoord[0], vertex.attrib[8];
+MOV result.texcoord[1], vertex.attrib[9];
+MOV result.texcoord[2], vertex.attrib[10];
+MOV result.texcoord[3], vertex.attrib[11];
+MOV result.texcoord[4], vertex.attrib[12];
+END

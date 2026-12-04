@@ -1,0 +1,15 @@
+!!ARBfp1.0
+OPTION NV_fragment_program2;
+# sdf.fpasm - TEE Media Player PS3, the renderer's SDF program: a signed-distance texel (B8, 128 = the edge) ->
+# coverage over one display pixel -> the tint. src/render/rshade.h: rs_prog_sdf (the rules: fill.fpasm).
+#   f[TEX0].xy = texel coordinates   f[TEX1] = (k, b, -, -): t = sat(texel * k + b)   f[TEX3] = tint
+#const c[0] = -2 3 0 0
+OUTPUT oCol = result.color;
+TEX R1, f[TEX0].xyxy, texture[0], 2D;
+MOVR R2, f[TEX1];
+MADR_SAT R1.x, R1.x, R2.x, R2.y;
+MADR R1.y, R1.x, c[0].x, c[0].y;
+MULR R1.z, R1.x, R1.x;
+MULR R1.x, R1.y, R1.z;
+MULR oCol, f[TEX3], R1.x;
+END

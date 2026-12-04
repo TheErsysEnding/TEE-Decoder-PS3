@@ -1,0 +1,124 @@
+# nav1.txt - G2 of leaves 1.7 / 2.4 (nav.mjs): every screen and back with BACK from each; every key press below is an
+# action with its sound (nav.mjs finds each in what the simulator played); the settings are changed (volume 40,
+# statistics on, all files on, English; in the music player shuffle on and repeat all) and the app is left through
+# the quit dialog. nav2.txt then starts again with them. Since V0.0.2 the home screen's first card is the gallery.
+wait 2600                 # start -> home (the startup sound); the focus on the gallery's card
+press back                # home: the quit dialog
+wait 600
+press right               # Nein
+wait 300
+press ok                  # Nein: closed
+wait 600
+press right               # USB 1
+press right               # Interne Festplatte
+press right               # Einstellungen
+wait 400
+press ok                  # settings
+wait 900
+press back                # settings -> home
+wait 900
+press right               # Info
+wait 300
+press ok                  # info
+wait 900
+press right               # the second card
+wait 300
+press back                # info -> home
+wait 900
+press left
+press left
+press left                # USB 1
+wait 400
+press ok                  # browser
+wait 1200
+press ok                  # Filme
+wait 1200
+press down
+press down                # Elden Ring – 1440p60.webm
+wait 800
+press ok                  # player
+wait 2000
+press ok                  # pause
+wait 500
+press ok                  # on
+wait 300
+press triangle            # the statistics
+wait 300
+press right               # seek 10 s on
+wait 800
+press back                # player -> browser
+wait 1000
+press back                # Filme -> USB 1
+wait 900
+press back                # browser -> home
+wait 900
+press left                # the gallery's card
+wait 400
+press ok                  # the gallery: Videos
+wait 1200
+press right               # Spiele
+press right               # Viele Clips
+wait 400
+press r1                  # Musik
+wait 900
+press ok                  # Nachtfahrt
+wait 900
+press down                # 02 Mitternacht
+wait 400
+press ok                  # the music player: it plays
+wait 1500
+press triangle            # shuffle on
+wait 300
+press square              # repeat all
+wait 300
+press r1                  # the next title
+wait 900
+press ok                  # pause
+wait 400
+press start               # on (START)
+wait 400
+press back                # music -> gallery: the music plays on
+wait 900
+press back                # Nachtfahrt -> Musik
+wait 700
+press l1                  # Videos
+wait 700
+press back                # gallery -> home
+wait 900
+press start               # START on home: pause
+wait 400
+press down                # the mini bar
+wait 400
+press ok                  # the music player from the mini bar
+wait 900
+press back                # music -> home
+wait 900
+press up                  # back to the cards
+wait 400
+press right
+press right
+press right               # Einstellungen
+wait 300
+press ok                  # settings
+wait 900
+press down                # the volume
+wait 300
+press left
+press left                # 60 % -> 40 %
+wait 300
+press down                # the statistics
+press ok                  # on
+wait 300
+press down                # all files
+press right               # on
+wait 300
+press down                # the language
+press right               # English
+wait 600
+press back                # settings -> home
+wait 900
+press back                # the quit dialog
+wait 600
+press ok                  # Ja: the app ends
+wait 1500
+end

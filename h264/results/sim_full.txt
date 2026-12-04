@@ -1,0 +1,24 @@
+decoder: 1920x1088 (crop 1920x1080 at 0,0), 7393 pictures, 3 refs, reorder 1, 16 picture buffers of 4158 KB (65 MB), records ring 32 MB x 2
+yt299.264: 1 CABAC + 3 pixel SPEs (simulated), 7393 pictures in 22.9 s (323.1 pictures/s on this Mac), 7393 output, 0 differ from the reference, 0 unchecked, output order errors 0, arena 134 MB
+  pixel jobs: 9.27 ms each (Mac, plain C), of that row ends 0.97 ms, waiting for references 0.017 ms; 14787 progress reads came too early (at most 371 in one picture); P 3209 B 4154 I 30
+  SPE 0 (CABAC): 7393 jobs, busy 21% of the run, of that waiting 0%
+  SPE 1 (pixel): 2464 jobs, busy 100% of the run, of that waiting 0%
+  SPE 2 (pixel): 2464 jobs, busy 100% of the run, of that waiting 0%
+  SPE 3 (pixel): 2465 jobs, busy 100% of the run, of that waiting 0%
+exit 0
+decoder: 1920x1088 (crop 1920x1080 at 0,0), 7393 pictures, 3 refs, reorder 1, 16 picture buffers of 4158 KB (65 MB), records ring 32 MB x 2
+yt299.264: 1 CABAC + 2 pixel SPEs (simulated), 7393 pictures in 35.6 s (207.8 pictures/s on this Mac), 7393 output, 0 differ from the reference, 0 unchecked, output order errors 0, arena 134 MB
+  pixel jobs: 9.61 ms each (Mac, plain C), of that row ends 1.02 ms, waiting for references 0.004 ms; 3340 progress reads came too early (at most 259 in one picture); P 3209 B 4154 I 30
+  SPE 0 (CABAC): 7393 jobs, busy 14% of the run, of that waiting 0%
+  SPE 1 (pixel): 3697 jobs, busy 100% of the run, of that waiting 0%
+  SPE 2 (pixel): 3696 jobs, busy 100% of the run, of that waiting 0%
+exit 0
+yt299.264: 2 CABAC + 4 pixel SPEs (simulated), 7393 pictures in 18.4 s (401.5 pictures/s on this Mac), 7393 output, 0 differ from the reference, 0 unchecked, output order errors 0, arena 86 MB
+  pixel jobs: 9.94 ms each (Mac, plain C), of that row ends 1.05 ms, waiting for references 0.012 ms; 10259 progress reads came too early (at most 271 in one picture); P 3209 B 4154 I 30
+  SPE 0 (CABAC): 5149 jobs, busy 26% of the run, of that waiting 0%
+  SPE 1 (CABAC): 2248 jobs, busy 12% of the run, of that waiting 0%
+  SPE 2 (pixel): 1855 jobs, busy 100% of the run, of that waiting 0%
+  SPE 3 (pixel): 1846 jobs, busy 100% of the run, of that waiting 0%
+  SPE 4 (pixel): 1846 jobs, busy 100% of the run, of that waiting 0%
+  SPE 5 (pixel): 1846 jobs, busy 100% of the run, of that waiting 0%
+exit 0

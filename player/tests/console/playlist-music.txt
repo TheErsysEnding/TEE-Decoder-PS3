@@ -1,0 +1,59 @@
+# TEE Media Player PS3 - console run "music": every sound format the player knows through the music player - Opus,
+# AAC and PCM at 32 / 64 / 128 / 256 / 320 kbps (TEE's list) in Ogg, WebM, MKA, ADTS, M4A, WAV / RF64; MP3 (32 - 320
+# kbit/s, VBR with Xing and VBRI, ID3 tags, junk before the first frame, in MKA), FLAC (16 / 24 bit, mono to 5.1, up to
+# 96 kHz, in MKA) and Vorbis (32 - 320 kbit/s, 5.1, in WebM) through leaf 2.5's decoders - then the queue of an album
+# in the library (library-music.txt: Opus, AAC, WAV, MP3, FLAC, Vorbis one after the other - the decoder changes from
+# title to title): next / previous, shuffle, repeat, leaving the player with the music playing on (the mini bar),
+# pausing from home with START. The format: src/ui/ui_test.c. The run: run_console.sh music.
+HOME 3 SHOT@1.5
+MUSIC /dev_hdd0/tmp/teemp/media/snd_opus_ogg_032k_mono48.opus 7 SHOT@3
+MUSIC /dev_hdd0/tmp/teemp/media/snd_opus_ogg_064k_st44.opus 7
+MUSIC /dev_hdd0/tmp/teemp/media/snd_opus_ogg_128k_st48.opus 12 SHOT@3 RIGHT@5 SHOT@6 OK@8 SHOT@9 OK@10
+MUSIC /dev_hdd0/tmp/teemp/media/snd_opus_ogg_256k_mono44.opus 7
+MUSIC /dev_hdd0/tmp/teemp/media/snd_opus_ogg_320k_st48.opus 7
+MUSIC /dev_hdd0/tmp/teemp/media/snd_opus_ogg_51_48.opus 7 SHOT@3
+MUSIC /dev_hdd0/tmp/teemp/media/snd_opus_ogg_pages_st48.opus 7
+MUSIC /dev_hdd0/tmp/teemp/media/snd_opus_webm_064k_st48.webm 7
+MUSIC /dev_hdd0/tmp/teemp/media/snd_opus_mka_320k_st48.mka 7
+MUSIC /dev_hdd0/tmp/teemp/media/snd_aac_adts_032k_mono44.aac 7
+MUSIC /dev_hdd0/tmp/teemp/media/snd_aac_adts_128k_st44.aac 7 SHOT@3
+MUSIC /dev_hdd0/tmp/teemp/media/snd_aac_adts_320k_st44.aac 7
+MUSIC /dev_hdd0/tmp/teemp/media/snd_aac_adts_crc_mono48.aac 7
+MUSIC /dev_hdd0/tmp/teemp/media/snd_aac_m4a_064k_st44.m4a 7
+MUSIC /dev_hdd0/tmp/teemp/media/snd_aac_m4a_256k_st44_at.m4a 7 SHOT@3
+MUSIC /dev_hdd0/tmp/teemp/media/snd_aac_mka_128k_st44.mka 7
+MUSIC /dev_hdd0/tmp/teemp/media/snd_wav_s16_st44.wav 7 SHOT@3
+MUSIC /dev_hdd0/tmp/teemp/media/snd_wav_s24_st96.wav 7
+MUSIC /dev_hdd0/tmp/teemp/media/snd_wav_f32_st44.wav 7
+MUSIC /dev_hdd0/tmp/teemp/media/snd_wav_f64_mono48.wav 7
+MUSIC /dev_hdd0/tmp/teemp/media/snd_wav_u8_mono44.wav 7
+MUSIC /dev_hdd0/tmp/teemp/media/snd_wav_s16_rf64_st48.wav 7
+MUSIC /dev_hdd0/tmp/teemp/media/snd_wav_s24_51_48.wav 7
+MUSIC /dev_hdd0/tmp/teemp/media/snd_wav_s16_id3_st44.wav 7 SHOT@3
+MUSIC /dev_hdd0/tmp/teemp/media/snd_pcm_mka_s16be_st48.mka 7
+MUSIC /dev_hdd0/tmp/teemp/media/snd_mp3_032k_mono22.mp3 6
+MUSIC /dev_hdd0/tmp/teemp/media/snd_mp3_064k_mono44.mp3 6
+MUSIC /dev_hdd0/tmp/teemp/media/snd_mp3_128k_st44.mp3 6 SHOT@2.5
+MUSIC /dev_hdd0/tmp/teemp/media/snd_mp3_256k_st48.mp3 6
+MUSIC /dev_hdd0/tmp/teemp/media/snd_mp3_320k_st44.mp3 6
+MUSIC /dev_hdd0/tmp/teemp/media/snd_mp3_vbr_v2_st44.mp3 6
+MUSIC /dev_hdd0/tmp/teemp/media/snd_mp3_vbr_q4_st48.mp3 6
+MUSIC /dev_hdd0/tmp/teemp/media/snd_mp3_vbri_st44.mp3 6
+MUSIC /dev_hdd0/tmp/teemp/media/snd_mp3_notag_st44.mp3 6
+MUSIC /dev_hdd0/tmp/teemp/media/snd_mp3_junk_st48.mp3 6
+MUSIC /dev_hdd0/tmp/teemp/media/snd_mp3_mka_128k_st44.mka 6
+MUSIC /dev_hdd0/tmp/teemp/media/snd_flac_st44.flac 6 SHOT@2.5
+MUSIC /dev_hdd0/tmp/teemp/media/snd_flac_16_mono44.flac 6
+MUSIC /dev_hdd0/tmp/teemp/media/snd_flac_16_st44_id3.flac 6
+MUSIC /dev_hdd0/tmp/teemp/media/snd_flac_24_st96.flac 6
+MUSIC /dev_hdd0/tmp/teemp/media/snd_flac_16_51_48.flac 6
+MUSIC /dev_hdd0/tmp/teemp/media/snd_flac_mka_st48.mka 6
+MUSIC /dev_hdd0/tmp/teemp/media/snd_vorbis_ogg_032k_mono44.ogg 6
+MUSIC /dev_hdd0/tmp/teemp/media/snd_vorbis_ogg_064k_st44.ogg 6
+MUSIC /dev_hdd0/tmp/teemp/media/snd_vorbis_ogg_128k_st48.ogg 6 SHOT@2.5
+MUSIC /dev_hdd0/tmp/teemp/media/snd_vorbis_ogg_256k_st44.ogg 6
+MUSIC /dev_hdd0/tmp/teemp/media/snd_vorbis_ogg_320k_st48.ogg 6
+MUSIC /dev_hdd0/tmp/teemp/media/snd_vorbis_ogg_51_48.ogg 6
+MUSIC /dev_hdd0/tmp/teemp/media/snd_vorbis_webm_128k_st44.webm 6
+MUSIC "/dev_hdd0/TEE_mediaplayer/audio/TEE Test/Album Opus/01 Opus 128k.opus" 50 SHOT@3 R1@5 SHOT@6.5 R1@9 SHOT@10.5 R1@13 R1@16 R1@19 R1@22 SHOT@23.5 L1@25 TRIANGLE@28 SQUARE@29 SHOT@30 BACK@32 SHOT@34 START@37 SHOT@38.5 START@41 SHOT@44
+HOME 4 SHOT@2

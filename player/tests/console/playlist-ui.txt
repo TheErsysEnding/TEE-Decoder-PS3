@@ -1,0 +1,12 @@
+# TEE Media Player PS3 - console run "ui": the app's screens without a video - start, home, the browser of the first
+# volume, the info and the settings screens, the gallery's three tabs, the music player - with screenshots; every key
+# plays its sound (the log's "ui: sound" lines). The cards' order (V0.0.2): Galerie, the volumes (USB sticks first,
+# then the internal disk), Einstellungen, Info - home starts on Galerie, so RIGHT first for the first volume; the keys
+# go to the right end (Info) and step back from there. The format: src/ui/ui_test.c. The run: run_console.sh ui.
+HOME 28 SHOT@1.5 RIGHT@2.2 OK@2.6 SHOT@4.5 DOWN@5.5 DOWN@6 SHOT@7.5 BACK@8.5 RIGHT@10 RIGHT@10.3 RIGHT@10.6 RIGHT@10.9 RIGHT@11.2 RIGHT@11.5 SHOT@12.5 OK@13 SHOT@15 BACK@16 LEFT@17.5 OK@18 SHOT@20 DOWN@21 SHOT@22.5 BACK@23.5 SHOT@25.5
+# the gallery: home's first card (LEFT until it has the focus), its tabs Videos / Musik / Bilder (R1, L1), back home
+HOME 24 LEFT@1 LEFT@1.3 LEFT@1.6 LEFT@1.9 LEFT@2.2 LEFT@2.5 OK@3 SHOT@4.5 R1@5.5 SHOT@7 R1@8 SHOT@9.5 R1@10.5 L1@11.5 L1@12 SHOT@13.5 BACK@15 SHOT@17
+# the music player with one title (not in the library: the file alone): play, the next (wraps to it), shuffle,
+# repeat, pause and on with START, back home with the music playing on (the mini bar), the entry's end stops it
+MUSIC /dev_hdd0/tmp/teemp/media/snd_opus_ogg_128k_st48.opus 22 SHOT@3 R1@5 TRIANGLE@7 SQUARE@8 SHOT@9 START@11 SHOT@12.5 START@14 BACK@16 SHOT@18.5
+HOME 4

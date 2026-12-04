@@ -1,0 +1,67 @@
+# nav4.txt - G2 of leaf 2.7 (nav.mjs run 4, on a library of its own: five pictures, a video): the viewer from the
+# gallery and back to the same picture, its neighbours left and right, the first picture's end, zoom, pan, the info
+# panel, the slideshow advancing by itself and stopped by a key; nav.mjs copies a picture into bilder/ 5 s after that
+# key: the library's news "1 neues Bild" comes up over the viewer and BACK (V6) must keep it - the viewer ends only a
+# toast of its own ("Diashow beendet": long gone); then nav.mjs copies a picture into bilder/ while the gallery shows
+# (it must show with its thumbnail within 5 s) and, once it has, another whose thumbnail takes long
+# (TEE_IMAGE_DELAY: "Testchart" decodes for 12 s) - the video started meanwhile must stop that decode, and no picture
+# may be decoded while it plays. The tags in brackets are nav.mjs's.
+wait 3200                 # home (focus Galerie)
+press ok                  # the gallery: Videos
+wait 1200
+press r1
+wait 400
+press r1                  # Bilder: 5 pictures, their thumbnails come
+wait 1600
+press right
+press right               # Hochformat.jpg (3/5)
+wait 700
+press ok                  # (V1) the viewer at Hochformat.jpg
+wait 1600
+press right               # (V2) Skizze.bmp (4/5)
+wait 900
+press left                # (V3) Hochformat.jpg (3/5)
+wait 900
+press left                # (V4) Diagramm.png (2/5)
+wait 900
+press left                # Costa Rica.jpg (1/5)
+wait 900
+press left                # (V5) the first picture: the error sound, it stays
+wait 700
+press r1                  # zoom in
+wait 700
+press right               # pan
+wait 600
+press down
+wait 600
+press l1                  # fitted again
+wait 700
+press triangle            # the info panel
+wait 700
+press back                # info off
+wait 700
+press start               # (S1) the slideshow: 5 s, then the crossfade to Diagramm.png
+wait 7500
+press up                  # (S2) a key stops it - nav.mjs copies Abend.jpg into bilder/ 5 s later: its news shows
+wait 8000                 # (no picture comes any more)
+press back                # (V6) the gallery at the picture shown last, the news kept - nav.mjs copies Neu.jpg into bilder/
+wait 9000                 # (Neu.jpg's thumbnail; then nav.mjs copies Testchart klein.jpg: its thumbnail starts)
+press l1
+wait 400
+press l1                  # Videos
+wait 900
+press ok                  # (P1) the video: the pictures are held, the running decode stops
+wait 4000
+press back                # (P2) player -> gallery: the pictures go on
+wait 1200
+press r1
+wait 400
+press r1                  # Bilder again
+wait 1500
+press back                # gallery -> home
+wait 900
+press back                # the quit dialog
+wait 600
+press ok                  # Ja: the app ends
+wait 1500
+end

@@ -1,0 +1,6 @@
+# TEE Media Player PS3 - console run "smoke": the package as it goes to TEE, briefly - home, VP9 Elden 1440p60 with
+# the statistics panel on (its compact decoder line, 3 Dec), home again. The format: src/ui/ui_test.c.
+# The run: run_console.sh smoke.
+HOME 3 SHOT@1.5
+/dev_hdd0/tmp/teemp/media/vp9_1440p60_elden.webm 14 TRIANGLE@3 SHOT@7
+HOME 2 SHOT@1

@@ -1,0 +1,47 @@
+.DS_Store
+*.o
+*.d
+*.elf
+*.self
+*.pkg
+*.zip
+*.dSYM/
+*.map
+*.stripped
+build/
+build-prod/
+__pycache__/
+*.pyc
+# test videos and their copies stay out of the repository
+*.ivf
+*.ivs
+*.webm
+*.yuv
+*.mp4
+*.mkv
+# Mac simulator binaries
+vp9/mac/spu_sim
+vp9/mac/spu_pixel_sim
+vp9/mac/vp9dec
+vp9/mac/vp9parse
+vp9/mac/test_chroma_plan
+vp9/ps3/data/*.bin
+# work state that stays local
+.unlazy/
+.unlazy-hook-state.json
+hevc/results/
+hevc/mac/hevcdec
+hevc/mac/hevc_*sim
+*.hevc
+*.265
+*.framemd5.tmp
+hevc/mac/build-*/
+hevc/tools/emu/baseline-r2/out/
+hevc/mac/hevcdec-full
+hevc/mac/test_cabac
+hevc/mac/test_filters
+hevc/mac/test_inter
+hevc/mac/test_mv
+hevc/mac/test_recon
+# the player's test outputs
+player/tests/render/out/

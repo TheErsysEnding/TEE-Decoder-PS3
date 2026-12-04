@@ -1,0 +1,20 @@
+!!ARBfp1.0
+OPTION NV_fragment_program2;
+# yuv.fpasm - TEE Media Player PS3, the renderer's YUV program: a picture's three 8-bit planes (B8 remapped into all
+# four channels, bilinear, unnormalised coordinates) -> RGB by the rows the vertices carry (BT.709 / BT.601, video /
+# full range: src/render/render.c yuv_rows), clamped, times the opacity. src/render/rshade.h: rs_prog_yuv (the
+# rules: fill.fpasm; after TEE VP9's yuv.fpasm, which shows pictures on the console).
+#   f[TEX0] = (luma u, v, chroma u, v)   f[TEX1] / f[TEX2] / f[TEX4] = the R / G / B row . (Y, U, V, 1)
+#   f[TEX3] = (o, o, o, o) the opacity   textures 0 / 1 / 2 = Y / U / V
+#const c[0] = 0 0 0 1
+OUTPUT oCol = result.color;
+TEX R1.x, f[TEX0].xyxy, texture[0], 2D;
+TEX R1.y, f[TEX0].zwzw, texture[1], 2D;
+TEX R1.z, f[TEX0].zwzw, texture[2], 2D;
+MOVR R1.w, c[0].w;
+DP4R_SAT R2.x, R1, f[TEX1];
+DP4R_SAT R2.y, R1, f[TEX2];
+DP4R_SAT R2.z, R1, f[TEX4];
+MOVR R2.w, c[0].w;
+MULR oCol, R2, f[TEX3];
+END

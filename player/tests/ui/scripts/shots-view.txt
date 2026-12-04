@@ -1,0 +1,13 @@
+# shots-view.txt - G1 of leaf 2.7 (the driver's review): a test playlist (src/ui/ui_test.c, MP_SIM_PLAYLIST - not a
+# script) with VIEW entries, on the fixture's hdd-view, the folder the way the console's run has it ("TEE Test/
+# Bilder-Lauf": the photo, a white picture, one too large; a picture outside the folder must not be in the list):
+#   1. the white picture with the viewer's text over it (test-001: the scrims' plateaus), then in the slideshow
+#      (test-002: no text, no scrim - shots.mjs's negative control of the scrim check)
+#   2. a picture that is not there: the entry fails with the picture module's reason, the playlist goes on (no shot)
+#   3. the photo: next (the white picture), next (the one too large: refused - test-003), back to the photo, zoom
+#      (test-004: the window decoded again, its map)
+#   4. home (test-005: every VIEW went back to it)
+VIEW "/dev_hdd0/TEE_mediaplayer/bilder/TEE Test/Bilder-Lauf/02 Weiß.png" 9 SHOT@2 START@3 SHOT@6
+VIEW "/dev_hdd0/TEE_mediaplayer/bilder/TEE Test/Bilder-Lauf/04 Fehlt.jpg" 6
+VIEW "/dev_hdd0/TEE_mediaplayer/bilder/TEE Test/Bilder-Lauf/01 Foto 12 MP.jpg" 9 RIGHT@1.5 RIGHT@2.5 SHOT@4 LEFT@5 LEFT@5.5 R1@6 SHOT@8
+HOME 3 SHOT@1

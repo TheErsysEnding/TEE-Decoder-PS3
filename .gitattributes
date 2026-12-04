@@ -1,0 +1,3 @@
+# No line-ending conversion for any file: everything is checked out byte for byte as committed. Otherwise Git for
+# Windows with core.autocrlf=true turns LF into CRLF, and every line of vp9/baustein/tee_vp9/tee_vp9.sha256 fails.
+* -text

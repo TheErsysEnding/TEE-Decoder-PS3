@@ -1,0 +1,6 @@
+# TEE Media Player PS3 - console run "repro": the first four entries of the media run that stood still on 2 Dec 2026
+# at 22:17 (opening mkv_hevc_opus.mkv after two VP9 files) - again after the TTY output was taken out of the log.
+HOME 4 SHOT@2
+/dev_hdd0/tmp/teemp/media/webm_vp9_opus.webm 45 OK@3 SHOT@3.8 OK@5 RIGHT@6
+/dev_hdd0/tmp/teemp/media/webm_vp9_only.webm 45 TRIANGLE@1 SHOT@2.5
+/dev_hdd0/tmp/teemp/media/mkv_hevc_opus.mkv 45 OK@3 SHOT@3.8 OK@5 LEFT@7

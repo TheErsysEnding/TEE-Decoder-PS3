@@ -1,0 +1,24 @@
+# TEE Media Player PS3 - console run "library": the media library's content before the start, all in folders named
+# "TEE Test" so that TEE sees what is test content (ps3_library.sh put --skip-same; one "put | FILE | DEST [| NAME]" a
+# line, FILE in ~/Library/Caches/tee-player-media: mkmedia.sh, mkaudio.sh, mkimages.sh). The run: run_console.sh
+# library (with playlist-library.txt and live-library.txt). ps3_library.sh move-out takes it away again (a rename into
+# /dev_hdd0/tmp/teemp/moved/ - nothing on the console is deleted).
+put | webm_vp9_opus.webm | video/TEE Test | VP9 mit Opus.webm
+put | mkv_hevc_opus.mkv | video/TEE Test/Serie A | Folge 1.mkv
+put | mp4_hevc_hvc1_aac.mp4 | video/TEE Test/Serie A | Folge 2.mp4
+put | mp4_vp9_opus.mp4 | video/TEE Test/Serie A | Folge 10.mp4
+put | mp4_h264_aac.mp4 | video/TEE Test | H.264 (noch nicht).mp4
+put | audio/snd_opus_ogg_128k_st48.opus | audio/TEE Test/Album Opus | 01 Opus 128k.opus
+put | audio/snd_opus_webm_256k_st48.webm | audio/TEE Test/Album Opus | 02 Opus WebM 256k.webm
+put | audio/snd_aac_m4a_256k_st44_at.m4a | audio/TEE Test/Album Opus | 03 AAC 256k.m4a
+put | audio/snd_wav_s16_st44.wav | audio/TEE Test/Album Opus | 04 WAV CD.wav
+put | audio/snd_aac_adts_128k_st44.aac | audio/TEE Test | ADTS 128k.aac
+put | audio/snd_mp3_128k_st44.mp3 | audio/TEE Test/MP3 FLAC Vorbis | MP3 128k.mp3
+put | audio/snd_flac_st44.flac | audio/TEE Test/MP3 FLAC Vorbis | FLAC.flac
+put | audio/snd_vorbis_ogg_st44.ogg | audio/TEE Test/MP3 FLAC Vorbis | Vorbis.ogg
+put | images/chart_1920x1080.png | bilder/TEE Test | Testbild 1920x1080.png
+put | images/jpeg420_1920x1080.jpg | bilder/TEE Test | Foto 1080p.jpg
+put | images/gif_anim_320x240.gif | bilder/TEE Test | Animation.gif
+put | images/exif_o6_MM.jpg | bilder/TEE Test/EXIF | gedreht 6.jpg
+put | images/chart_4000x3000.png | bilder/TEE Test/Groß | Testbild 4000x3000.png
+put | images/jpeg420_8000x8000.jpg | bilder/TEE Test/Groß | 8000x8000.jpg

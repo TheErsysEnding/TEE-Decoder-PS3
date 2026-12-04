@@ -1,0 +1,2 @@
+yt299.264: 7393 pictures decoded, 7393 compared with ffmpeg, 0 differ
+  Mac per picture: mv 1.52 ms mc 2.22 ms dmawait 2.03 ms intra 0.03 ms resid 0.18 ms store 0.61 ms bs 0.62 ms deblock 0.77 ms border 0.00 ms other 0.00 ms refwait 0.00 ms rowdma 0.00 ms a_walk 0.17 ms a_motion 0.34 ms a_plan 0.17 ms a_fetch 0.13 ms, total 7.98 ms

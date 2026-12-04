@@ -1,0 +1,166 @@
+# perf.txt - G3 of leaf 1.7 and leaf 2.4 (perf.mjs / perf_ui): every screen held for more than 600 frames (10 s at
+# 59.94 Hz). V0.0.2: home's first card is the gallery; the gallery is measured tab by tab, in its folder of 500 clips
+# (scrolled), the music player (repeat one: the fixture's titles are short), the gallery and home with the mini bar.
+wait 12500                # the start screen, again until it has had 600 frames (perf_ui), then home
+wait 10500                # home (focus Galerie)
+press right               # USB 1
+press ok
+wait 1000
+press ok                  # Filme: the list and the info card
+wait 10500
+press down
+press down                # Elden Ring – 1440p60.webm
+wait 800
+press ok                  # the player, with the display and the statistics
+wait 1500
+press triangle
+wait 2000
+press up                  # (any key keeps the display on)
+wait 2000
+press up
+wait 2000
+press up
+wait 2000
+press up
+wait 2000
+press up
+wait 1500
+press back                # the browser
+wait 900
+press back
+wait 900
+press back                # home (focus USB 1)
+wait 900
+press right
+press right
+press ok                  # settings
+wait 10500
+press back
+wait 900
+press right
+press ok                  # info
+wait 10500
+press back                # home (focus Info)
+wait 900
+press left
+press left
+press left
+press left                # Galerie
+press ok                  # the gallery: Videos (13), focus Serien (1/13)
+wait 4000
+press right               # 2/13
+wait 1500
+press down                # 7/13
+wait 1500
+press right               # 8/13
+wait 1500
+press up                  # Viele Clips (3/13)
+wait 2500
+press ok                  # the folder of 500 clips
+wait 2000
+press down
+wait 200
+press down
+wait 200
+press down
+wait 200
+press down
+wait 200
+press down
+wait 200
+press down
+wait 200
+press down
+wait 200
+press down
+wait 200
+press down
+wait 200
+press down
+wait 200
+press down
+wait 200
+press down
+wait 200
+press down
+wait 200
+press down
+wait 200
+press down
+wait 200
+press down
+wait 200
+press down
+wait 200
+press down
+wait 200
+press down
+wait 200
+press down                # Clip 101 (101/500)
+wait 2500
+press right
+wait 300
+press right
+wait 300
+press up
+wait 300
+press up
+wait 300
+press up
+wait 2500
+press back                # up: Videos, focus Viele Clips
+wait 900
+press r1                  # Musik (4), focus Nachtfahrt
+wait 4000
+press down
+wait 1500
+press down
+wait 1500
+press up
+wait 1500
+press up                  # Nachtfahrt (1/4)
+wait 1500
+press ok                  # the album (6 titles)
+wait 1500
+press down
+wait 1000
+press up                  # 01 Lichter der Stadt
+wait 1000
+press ok                  # the music player
+wait 1500
+press square
+press square              # repeat one: the title plays again and again
+wait 4000
+press ok                  # pause
+wait 2000
+press ok                  # on
+wait 2000
+press triangle            # shuffle on
+wait 2000
+press triangle            # shuffle off
+wait 1500
+press back                # the album, with the mini bar
+wait 2500
+press back                # Musik
+wait 900
+press r1                  # Bilder (12), with the mini bar
+wait 4000
+press right
+wait 1500
+press right
+wait 1500
+press down
+wait 1500
+press up
+wait 2500
+press back                # home with the mini bar
+wait 5500
+press down                # the mini bar has the focus
+wait 2500
+press up
+wait 3500
+press back                # the quit dialog
+wait 10500
+press back
+wait 600
+end

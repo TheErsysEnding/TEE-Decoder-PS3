@@ -1,0 +1,9 @@
+# TEE Media Player PS3 - console run "library": changes while the app runs (ps3_library.sh live: one step a line,
+# "<seconds> | put | FILE | DEST [| NAME]" or "<seconds> | move-out | REL"; every change must show in the app's log -
+# "library: + <path>" / "library: - <path>" - within 4 s). The seconds count from the test playlist's first entry
+# (playlist-library.txt: home first, then the gallery's tabs).
+15 | put | webm_vp9_only.webm | video/TEE Test | Neu live.webm
+30 | put | ivf_vp9.ivf | video/TEE Test/Neuer Ordner live | Clip.ivf
+45 | put | audio/snd_opus_ogg_064k_st44.opus | audio/TEE Test/Album Opus | 05 Neu live.opus
+60 | put | images/photo_12mp.jpg | bilder/TEE Test | Foto 12 MP live.jpg
+75 | move-out | video/TEE Test/Neu live.webm

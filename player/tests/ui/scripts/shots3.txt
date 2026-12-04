@@ -1,0 +1,38 @@
+# shots3.txt - G1 of leaf 2.4: the gallery and the music player in English (the data folder's settings.cfg says
+# language=en, written by shots.mjs); leaf 2.7: a picture in the viewer with the music's mini bar.
+wait 3200
+shot 41-home-en.png
+press ok                  # the gallery
+wait 1300
+press down
+press right               # Elden Ring – 1440p60 (7/13)
+wait 900
+shot 42-gallery-en.png
+press r1                  # Music
+wait 1000
+press ok                  # Nachtfahrt
+wait 1000
+press down
+press down
+press down                # 04 Neonregen
+press ok                  # the music player
+wait 2200
+press triangle            # shuffle on
+wait 700
+shot 43-music-en.png
+press triangle            # shuffle off
+wait 300
+press back
+wait 900
+press back
+wait 700
+press r1                  # Pictures
+wait 900
+press ok                  # Screenshots
+wait 900
+press ok                  # Bildschirmfoto 1.png in the viewer (leaf 2.7), the music's mini bar
+wait 900
+shot 44-viewer-en.png
+press back                # the gallery
+wait 1200
+end

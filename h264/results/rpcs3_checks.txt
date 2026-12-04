@@ -1,0 +1,14 @@
+# RPCS3 checks (2026-11-06; RPCS3's times say nothing about the console)
+## decoder-20261106-204530.log
+run A: 1 CABAC + 3 pixel SPEs, full speed, check on: 2600 pictures decoded in 12.74 s = 204.2 pictures/s
+run A: display: 761 of the pictures shown (the newest at each vertical blank), 12.77 s
+run A: check: 2600 pictures equal to the reference, 0 differ, 0 not checked
+run B: 2 CABAC + 4 pixel SPEs, full speed, check on: 1300 pictures decoded in 5.96 s = 218.1 pictures/s
+run B: display: 338 of the pictures shown (the newest at each vertical blank), 5.99 s
+run B: check: 1300 pictures equal to the reference, 0 differ, 0 not checked
+run C: 1 CABAC + 2 pixel SPEs, paced at the display's vertical blank, check on: 800 pictures decoded in 13.19 s = 60.7 pictures/s
+run C: display: 800 shown, 0 late, 0 dropped, 0 vertical blanks without the due picture, worst 0 blanks late; 13.44 s, 801 vertical blanks (59.590 Hz)
+run C: check: 800 pictures equal to the reference, 0 differ, 0 not checked
+done: 3 runs, 0 with problems
+## the display path: snapshot of output picture 100 (RPCS3, first test) against ffmpeg (BT.709 -> RGB)
+snapshot-A-out100-pic99.ppm vs ffmpeg output picture 100: mean |diff| R 1.08 G 0.58 B 1.33, worst 60, PSNR 41.2 dB

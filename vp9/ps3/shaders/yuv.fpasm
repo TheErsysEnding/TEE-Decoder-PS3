@@ -1,0 +1,24 @@
+!!ARBfp1.0
+OPTION NV_fragment_program2;
+# vshow (3.70): a decoded picture onto the screen. Y at f[TEX0].xy (texture 0), U and V at f[TEX4].xy (textures 1, 2),
+# each an 8-bit plane with its byte remapped into all four channels. BT.709, video range, to RGB:
+#   R = 1.164383 (Y - 16/255)                          + 1.792741 (V - 128/255)
+#   G = 1.164383 (Y - 16/255) - 0.213249 (U - 128/255) - 0.532909 (V - 128/255)
+#   B = 1.164383 (Y - 16/255) + 2.112402 (U - 128/255)
+# as dot products with (Y, U, V, 1). Only fp32 instructions and registers, one constant block an instruction; the
+# texcoords are not declared with a var line (as W2: all four components arrive).
+#const c[0] = 0 0 0 1
+#const c[1] = 1.164383 0 1.792741 -0.972945
+#const c[2] = 1.164383 -0.213249 -0.532909 0.301483
+#const c[3] = 1.164383 2.112402 0 -1.133402
+OUTPUT oCol = result.color;
+TEX   R0.x, f[TEX0].xyxy, texture[0], 2D;
+TEX   R0.y, f[TEX4].xyxy, texture[1], 2D;
+TEX   R0.z, f[TEX4].xyxy, texture[2], 2D;
+MOVR  R0.w, c[0].w;
+DP4R  R1.x, R0, c[1];
+DP4R  R1.y, R0, c[2];
+DP4R  R1.z, R0, c[3];
+MOVR  R1.w, c[0].w;
+MOVR_SAT oCol, R1;
+END

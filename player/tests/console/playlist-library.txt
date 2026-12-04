@@ -1,0 +1,8 @@
+# TEE Media Player PS3 - console run "library": the home screen and the gallery while tools/console/ps3_library.sh live
+# (live-library.txt) changes the library - a video at 15 s, a new folder at 30 s, a music file at 45 s, a 12 MP photo
+# at 60 s, a video moved out at 75 s, counted from this playlist's first entry. The home card's counts, its note and the
+# NEU marks must follow; the screenshots show it. Before the start the run puts library-library.txt's files in place.
+# The format: src/ui/ui_test.c. The run: run_console.sh library.
+HOME 20 SHOT@2 SHOT@17.5
+HOME 66 OK@1 SHOT@3 SHOT@14 R1@16 SHOT@18 SHOT@28 R1@30 SHOT@32 SHOT@44 L1@46 L1@47 SHOT@49 SHOT@60 BACK@62 SHOT@64.5
+HOME 6 SHOT@3

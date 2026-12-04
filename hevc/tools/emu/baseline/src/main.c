@@ -1,0 +1,633 @@
+/* TEE HEVC SPU Test - spu_entropy: the entropy side of TEE's HEVC decoder on one SPE - CABAC, the CTU syntax, the
+   motion vector derivation (merge, AMVP, TMVP) and the boundary strength of every CTB - for one slice segment per job
+   (hevc/common/hevc_ejob.h). The parser is hevc/common's (hevc_ctu.c, hevc_mv.c, hevc_bs.c, hevc_cabac.c, included
+   here) in its SPU build: the window maps of hevc_nb.h, quadword context variables, this file's DMA I/O.
+
+   Started once per SPE and kept running (thp_plat.h): every word in its inbound mailbox is the address of a
+   hevc_ejob; it fetches the job, decodes the slice segment, puts a hevc_eres and throws THP_ANSWER(seq, status)
+   with data1 = ticks_total. The word 0 ends it: spu_thread_exit(the number of jobs taken).
+
+   Local store:
+     - slice data: a ring of 4 x 4 KB chunks filled by DMA two chunks ahead of the read position, one chunk behind it
+       kept (the end checks and PCM look a few bytes back); a jump (another substream) asks from there on;
+     - records: two CTU buffers of the largest CTU record each (HEVC_CTU_REC_MAX(6) + 32 bytes). A CTU's record is
+       written whole into one buffer (its counts are patched at its end), then its whole quadwords leave by DMA to the
+       picture's record buffer while the next CTU fills the other buffer; the rest (under 16 bytes) moves along. The
+       first quadword of a job comes from main memory when the slice segment starts in the middle of one;
+     - TMVP: per CTB the collocated picture's 16x16 motion of the CTB and the column right of it (fetched one CTB
+       ahead), and the CTB's own 16x16 motion for later pictures (sent after it), two buffers each;
+     - the window maps and line buffers of hevc_nb.h (up to 4096 luma samples wide), the boundary state of the picture
+       through main memory (hevc_ejob.h), the context variables and their WPP storage;
+     - code, tables, stack: build check hevc/tools/check_spu_entropy.mjs build (spu-size, the stack frames).
+   Times: the decrementer (79.8 MHz on the PS3) from taking the job's address out of the mailbox to the result's DMA.
+   The Mac simulation (hevc/mac/spu_entropy_sim.c) compiles this file with stand-in SPU headers and calls
+   spe_take_job for each job; the code under __SPU__ alone (the mailbox loop, the stack scan, one 16-bit read) is the
+   console's only. */
+#include "spe_names.h"
+
+#define HEVC_SPU        1
+#define HEVC_NB_WINDOW  1
+
+#include <spu_intrinsics.h>
+#include <spu_mfcio.h>
+#include <stdarg.h>
+#include <string.h>
+#include <sys/spu_event.h>
+#include <sys/spu_thread.h>
+
+#include "thp_plat.h"
+#include "hevc_ejob.h"
+
+#define TAG_JOB      0                       /* the job, the result, the first record quadword */
+#define TAG_RING     1                       /* + slot (4) */
+#define TAG_REC      5                       /* + CTU buffer (2) */
+#define TAG_COLIN    7                       /* + buffer (2) */
+#define TAG_COLOUT   9                       /* + buffer (2) */
+#define TAG_BND      11
+#define DMA_MAX      16384
+
+#define RING_CHUNK   4096
+#define RING_SLOTS   4
+#define RING_BYTES   (RING_CHUNK * RING_SLOTS)
+
+#define CBUF_BYTES   ((HEVC_CTU_REC_MAX(6) + 32 + 127) & ~127)
+
+static hevc_ejob job;
+static hevc_eres res;
+static hevc_err err;
+
+static inline void wait_tags(uint32_t mask)
+{
+	mfc_write_tag_mask(mask);
+	spu_mfcstat(MFC_TAG_UPDATE_ALL);
+}
+
+/* size bytes (a multiple of 16) between ls and ea in commands of at most 16 KB (not waited for) */
+static void dma_big(int put, void *ls, uint64_t ea, uint32_t size, uint32_t tag)
+{
+	for (uint32_t off = 0, n; off < size; off += n) {
+		n = size - off < DMA_MAX ? size - off : DMA_MAX;
+		if (put)
+			mfc_put((uint8_t *)ls + off, ea + off, n, tag, 0, 0);
+		else
+			mfc_get((uint8_t *)ls + off, ea + off, n, tag, 0, 0);
+	}
+}
+
+/* ---- the error text (hevc_fail without the C library's printf: %d %u %x %s %c with 0 / width, z / l sizes) ---- */
+static void fmt_put(char **o, const char *end, char c)
+{
+	if (*o < end)
+		*(*o)++ = c;
+}
+
+static void fmt_num(char **o, const char *end, unsigned long v, int neg, unsigned base, int width, int zero)
+{
+	char d[24];
+	int n = 0;
+
+	do {
+		d[n++] = "0123456789abcdef"[v % base];
+		v /= base;
+	} while (v && n < (int)sizeof(d));
+	if (neg)
+		fmt_put(o, end, '-');
+	for (int i = n + neg; i < width; i++)
+		fmt_put(o, end, zero ? '0' : ' ');
+	while (n > 0)
+		fmt_put(o, end, d[--n]);
+}
+
+int hevc_fail(hevc_err *e, int code, const char *fmt, ...)
+{
+	if (e && e->code == 0) {
+		char *o = e->msg;
+		const char *end = e->msg + sizeof(e->msg) - 1;
+		va_list ap;
+
+		e->code = code;
+		va_start(ap, fmt);
+		for (const char *f = fmt; *f; f++) {
+			int zero = 0, width = 0, size = 0;
+
+			if (*f != '%') {
+				fmt_put(&o, end, *f);
+				continue;
+			}
+			f++;
+			if (*f == '0') {
+				zero = 1;
+				f++;
+			}
+			while (*f >= '0' && *f <= '9')
+				width = width * 10 + *f++ - '0';
+			if (*f == 'z' || *f == 'l') {
+				size = *f;
+				f++;
+			}
+			if (*f == 'd') {
+				const long v = size == 'l' ? va_arg(ap, long) : size == 'z' ? (long)va_arg(ap, size_t) : va_arg(ap, int);
+
+				fmt_num(&o, end, v < 0 ? 0ul - (unsigned long)v : (unsigned long)v, v < 0, 10, width, zero);
+			} else if (*f == 'u' || *f == 'x') {
+				const unsigned long v = size == 'l' ? va_arg(ap, unsigned long) :
+				                        size == 'z' ? (unsigned long)va_arg(ap, size_t) : va_arg(ap, unsigned);
+
+				fmt_num(&o, end, v, 0, *f == 'x' ? 16 : 10, width, zero);
+			} else if (*f == 's') {
+				for (const char *t = va_arg(ap, const char *); *t; t++)
+					fmt_put(&o, end, *t);
+			} else if (*f == 'c') {
+				fmt_put(&o, end, (char)va_arg(ap, int));
+			} else if (*f == '%') {
+				fmt_put(&o, end, '%');
+			} else {
+				break;                       /* (no other conversion in the parser's texts) */
+			}
+		}
+		*o = 0;
+		va_end(ap);
+	}
+	return code;
+}
+
+/* ---- the slice data: the DMA ring ---------------------------------------------------------------------------- */
+static uint8_t ring[RING_BYTES] __attribute__((aligned(128)));
+static uint64_t src_ea;
+static uint32_t src_size;                    /* bytes of slice data */
+static uint32_t src_dma;                     /* bytes the program may read at src_ea (a multiple of 16) */
+static uint32_t src_lo, src_hi;              /* [lo, hi): the chunk whose DMA is known to be done */
+static uint32_t src_have, src_next;          /* chunks [have, next) are in the ring or on their way into it */
+static uint32_t ticks_wait_data;
+
+static void src_start(uint64_t ea, uint32_t size, uint32_t dma)
+{
+	wait_tags(((1u << RING_SLOTS) - 1) << TAG_RING);
+	src_ea = ea;
+	src_size = size;
+	src_dma = dma;
+	src_lo = src_hi = 0;
+	src_have = src_next = 0;
+}
+
+/* pos's chunk into the ring (waited for), and up to two after it on their way; the chunk before it stays */
+static __attribute__((noinline)) void src_need(uint32_t pos)
+{
+	const uint32_t c = pos / RING_CHUNK, t0 = spu_read_decrementer();
+
+	if (c < src_have || c >= src_next) {         /* a jump (or the first read): from c on */
+		wait_tags(((1u << RING_SLOTS) - 1) << TAG_RING);
+		src_have = src_next = c;
+	}
+	while (src_next < c + RING_SLOTS - 1 && src_next * RING_CHUNK < src_dma) {
+		const uint32_t off = src_next * RING_CHUNK, slot = src_next % RING_SLOTS;
+		const uint32_t n = src_dma - off < RING_CHUNK ? src_dma - off : RING_CHUNK;
+
+		if (src_next - src_have >= RING_SLOTS)
+			src_have++;                          /* its slot is taken now */
+		wait_tags(1u << (TAG_RING + slot));      /* (the slot's last DMA: done long ago) */
+		mfc_get(ring + slot * RING_CHUNK, src_ea + off, n, TAG_RING + slot, 0, 0);
+		src_next++;
+	}
+	wait_tags(1u << (TAG_RING + c % RING_SLOTS));
+	src_lo = c * RING_CHUNK;
+	src_hi = src_lo + RING_CHUNK < src_size ? src_lo + RING_CHUNK : src_size;
+	ticks_wait_data += t0 - spu_read_decrementer();
+}
+
+/* a byte of the slice data (pos < src_size) */
+static inline uint32_t spe_src_byte(uint32_t pos)
+{
+	if (__builtin_expect(pos - src_lo >= src_hi - src_lo, 0))
+		src_need(pos);
+	return ring[pos & (RING_BYTES - 1)];
+}
+
+/* 16 bits at an even position inside the chunk that is there */
+static inline __attribute__((always_inline)) uint32_t spe_fast16(uint32_t pos)
+{
+	const uint32_t i = pos & (RING_BYTES - 1);
+#ifdef __SPU__
+	const vec_uchar16 q = *(const vec_uchar16 *)(ring + (i & ~15u));
+
+	return spu_extract((vec_uint4)spu_rlqwbyte(q, (int)(i & 15)), 0) >> 16;
+#else
+	return (uint32_t)ring[i] << 8 | ring[i + 1];
+#endif
+}
+
+/* the engine's other reads (hevc_cabac.h): the next chunk, the substream's end (zero bits past it); the new lim in
+   spe_slow_lim. It takes the engine's words, not its address: an engine whose address went into a call would live in
+   the stack frame (a load and a store per bin), not in registers. */
+static uint32_t spe_slow_lim;
+static __attribute__((noinline)) uint32_t spe_slow16(uint32_t pos, uint32_t end);
+
+#define HEVC_SRC_BYTE(pos)       spe_src_byte(pos)
+#define HEVC_CABAC_FAST16(pos)   spe_fast16(pos)
+#define HEVC_CABAC_SLOW16(c)     ({ const uint32_t w_ = spe_slow16((c)->pos, (c)->end); (c)->lim = spe_slow_lim; w_; })
+
+/* ---- the shared sources (SPU build) -------------------------------------------------------------------------- */
+#include "hevc_cabac.c"
+#include "hevc_mv.c"
+#include "hevc_bs.c"
+#include "hevc_ctu.c"
+
+static __attribute__((noinline)) uint32_t spe_slow16(uint32_t pos, uint32_t end)
+{
+	uint32_t w;
+
+	if (pos >= end) {
+		spe_slow_lim = 0;                        /* every further refill comes here */
+		return 0;
+	}
+	if (pos - src_lo >= src_hi - src_lo)
+		src_need(pos);
+	w = spe_fast16(pos);
+	if (pos + 1 >= end)
+		w &= 0xFF00u;                            /* the substream's last byte */
+	spe_slow_lim = src_hi < end ? src_hi : end;
+	return w;
+}
+
+/* ---- records: two CTU buffers ---------------------------------------------------------------------------------- */
+static uint8_t cbuf[2][CBUF_BYTES] __attribute__((aligned(128)));
+static int cb;                               /* the buffer the current CTU writes into */
+static uint8_t *rec_wp;                      /* where the next CTU record starts */
+static uint32_t out_ab;                      /* the record buffer position of cbuf[cb][0] (a multiple of 16) */
+static uint32_t out_start, out_cap;
+static uint64_t out_ea;
+static int out_send, out_full;
+static uint32_t ctu_limit, ctu_rec_max, ticks_wait_rec;
+
+static void rec_start(void)
+{
+	const uint32_t lead = job.rec_pos & 15;
+
+	wait_tags(3u << TAG_REC);
+	out_ea = job.rec_ea;
+	out_cap = job.rec_cap;
+	out_start = job.rec_pos;
+	out_send = !(job.flags & HEVC_EJOB_NO_REC);
+	out_full = 0;
+	out_ab = job.rec_pos & ~15u;
+	cb = 0;
+	ctu_limit = HEVC_CTU_REC_MAX(job.prm.log2_ctb);
+	ctu_rec_max = 0;
+	if (lead && out_send) {
+		/* the slice segment starts in a quadword that holds the records before it */
+		mfc_get(cbuf[0], out_ea + out_ab, 16, TAG_JOB, 0, 0);
+		wait_tags(1u << TAG_JOB);
+	}
+	rec_wp = cbuf[0] + lead;
+}
+
+/* the CTU record ending at wp is complete: its whole quadwords out, the rest into the other buffer */
+static int rec_ctu_end(uint8_t *ctu0, uint8_t *wp)
+{
+	uint8_t *buf = cbuf[cb];
+	const uint32_t n = (uint32_t)(wp - buf), full = n & ~15u, bytes = (uint32_t)(wp - ctu0);
+	const int other = cb ^ 1;
+	uint32_t t0;
+
+	if (bytes > ctu_rec_max)
+		ctu_rec_max = bytes;
+	if (bytes > ctu_limit)                       /* (cannot happen: HEVC_CTU_REC_MAX is the largest) */
+		return hevc_fail(&err, HEVC_E_STATE, "CTU record of %u bytes, at most %u", bytes, ctu_limit);
+	if (out_send && n > out_cap - out_ab) {
+		out_full = 1;
+		return hevc_fail(&err, HEVC_E_MEMORY, "the records reach byte %u of a buffer of %u", out_ab + n, out_cap);
+	}
+	if (out_send && full)
+		dma_big(1, buf, out_ea + out_ab, full, TAG_REC + cb);
+	t0 = spu_read_decrementer();
+	wait_tags(1u << (TAG_REC + other));          /* the other buffer's last DMA */
+	ticks_wait_rec += t0 - spu_read_decrementer();
+	*(vec_uchar16 *)cbuf[other] = *(const vec_uchar16 *)(buf + full);
+	out_ab += full;
+	cb = other;
+	rec_wp = cbuf[other] + (n - full);
+	return 0;
+}
+
+/* the last quadword of the slice segment's records (bytes after them in it are not records); all sent */
+static void rec_finish(void)
+{
+	const uint32_t n = (uint32_t)(rec_wp - cbuf[cb]);
+
+	if (out_send && n && !out_full && 16 <= out_cap - out_ab)
+		mfc_put(cbuf[cb], out_ea + out_ab, 16, TAG_REC + cb, 0, 0);
+	wait_tags(3u << TAG_REC);
+	res.rec_bytes = out_ab + n - out_start;
+}
+
+/* ---- TMVP: the collocated picture's motion in, this picture's out ------------------------------------------------- */
+static hevc_colmv colin[2][HEVC_NBW_COLH * HEVC_NBW_COLW] __attribute__((aligned(128)));
+static hevc_colmv colout[2][HEVC_NBW_COLO * HEVC_NBW_COLO] __attribute__((aligned(128)));
+static int col_cur, col_pf, co_cur;          /* col_pf: the CTB fetched into colin[col_cur ^ 1] (-1: none) */
+static uint32_t ticks_wait_col;
+
+/* the collocated motion of the CTB in column cx, row cy */
+static void col_fetch(int buf, int cx, int cy)
+{
+	const int k = 1 << (job.prm.log2_ctb - 4);
+	const int c0 = cx * k, r0 = cy * k;
+	const int nc = k + 1 < (int)job.col_w - c0 ? k + 1 : (int)job.col_w - c0;
+	const int nr = k < (int)job.col_h - r0 ? k : (int)job.col_h - r0;
+
+	for (int r = 0; r < nr; r++)
+		mfc_get(&colin[buf][r * HEVC_NBW_COLW], job.col_ea + ((uint64_t)(r0 + r) * job.col_w + (uint64_t)c0) * 16,
+		        (uint32_t)nc * 16, TAG_COLIN + buf, 0, 0);
+}
+
+static void col_begin(int ctb_addr)
+{
+	const int cx = hevc_nbw.cx, cy = hevc_nbw.y_ctb >> job.prm.log2_ctb;   /* (hevc_nb_ctb_begin set them) */
+	const uint32_t t0 = spu_read_decrementer();
+
+	if (col_pf != ctb_addr) {
+		wait_tags(1u << (TAG_COLIN + (col_cur ^ 1)));
+		col_fetch(col_cur ^ 1, cx, cy);
+	}
+	col_cur ^= 1;
+	wait_tags(1u << (TAG_COLIN + col_cur));
+	hevc_nbw.col = colin[col_cur];
+	col_pf = -1;
+	if (ctb_addr + 1 < (int)job.prm.pic_size_ctb) {
+		/* the next CTB ahead (the buffer of the CTB before this one is free) */
+		if (cx + 1 < job.prm.pic_w_ctb)
+			col_fetch(col_cur ^ 1, cx + 1, cy);
+		else
+			col_fetch(col_cur ^ 1, 0, cy + 1);
+		col_pf = ctb_addr + 1;
+	}
+	ticks_wait_col += t0 - spu_read_decrementer();
+}
+
+/* the CTB's own 16x16 motion (hevc_mv_colmv_build's values) out to the current picture's array */
+static void col_end(void)
+{
+	const hevc_nb *nb = &hevc_nbw;
+	const int nc = hevc_mv_colmv_cols(nb, (int)job.col_w), nr = hevc_mv_colmv_rows(nb, (int)job.col_h);
+	const int c0 = nb->x_ctb >> 4, r0 = nb->y_ctb >> 4;
+	const uint32_t t0 = spu_read_decrementer();
+
+	wait_tags(1u << (TAG_COLOUT + co_cur));      /* its DMA two CTBs ago */
+	ticks_wait_col += t0 - spu_read_decrementer();
+	hevc_mv_colmv_ctb(nb, job.prm.cur_poc, (int)job.col_w, (int)job.col_h, colout[co_cur]);
+	for (int r = 0; r < nr; r++)
+		mfc_put(&colout[co_cur][r * HEVC_NBW_COLO],
+		        job.cur_col_ea + ((uint64_t)(r0 + r) * job.col_w + (uint64_t)c0) * 16, (uint32_t)nc * 16,
+		        TAG_COLOUT + co_cur, 0, 0);
+	co_cur ^= 1;
+}
+
+/* ---- the parser's CTB hooks ------------------------------------------------------------------------------------ */
+static uint8_t *ctu_start;
+
+static int hevc_spu_ctb_begin(uint8_t **wp, int ctb_addr)
+{
+	if (job.prm.tmvp)
+		col_begin(ctb_addr);
+	ctu_start = rec_wp;
+	*wp = rec_wp;
+	return 0;
+}
+
+static int hevc_spu_ctb_end(uint8_t **wp, int ctb_addr)
+{
+	int r;
+
+	(void)ctb_addr;
+	if ((r = rec_ctu_end(ctu_start, *wp)) < 0)
+		return r;
+	col_end();
+	*wp = rec_wp;
+	return 0;
+}
+
+/* ---- the picture's window boundary state (hevc_ejob.h) ---------------------------------------------------------- */
+static uint32_t bnd_pic, bnd_slice, bnd_next;  /* what the window holds after the job before (bnd_ok) */
+static int bnd_ok;
+static uint32_t ticks_wait_bnd;
+
+static void bnd_dma(int put)
+{
+	hevc_nb *nb = &hevc_nbw;
+	const uint32_t n = job.prm.pic_w_ctb * (uint32_t)nb->n + (uint32_t)nb->n + 2;
+	const uint32_t e = (n + 15) & ~15u;          /* line buffer entries (columns -1 .. the CTB beyond the picture) */
+	const uint32_t t0 = spu_read_decrementer();
+
+	dma_big(put, nb->lmvf, job.bnd_ea + HEVC_EJOB_BND_LMVF, e * 16, TAG_BND);
+	dma_big(put, nb->lf4, job.bnd_ea + HEVC_EJOB_BND_LF4, e, TAG_BND);
+	dma_big(put, nb->rmvf, job.bnd_ea + HEVC_EJOB_BND_RMVF, sizeof(nb->rmvf), TAG_BND);
+	dma_big(put, nb->rf4, job.bnd_ea + HEVC_EJOB_BND_RF4, sizeof(nb->rf4), TAG_BND);
+	wait_tags(1u << TAG_BND);
+	ticks_wait_bnd += t0 - spu_read_decrementer();
+}
+
+_Static_assert(sizeof(hevc_nbw.lmvf) == 16 * HEVC_EJOB_LINE_N && sizeof(hevc_nbw.lf4) == HEVC_EJOB_LINE_N &&
+               sizeof(hevc_nbw.rmvf) == 256 && sizeof(hevc_nbw.rf4) == 16, "boundary state layout");
+
+/* ---- a job ------------------------------------------------------------------------------------------------------ */
+static int job_bad(const char *why)
+{
+	hevc_fail(&err, HEVC_E_STATE, "bad job: %s", why);
+	return HEVC_ERES_BAD_JOB;
+}
+
+static int job_check(void)
+{
+	const hevc_eprm *p = &job.prm;
+
+	if (job.magic != HEVC_EJOB_MAGIC || job.version != HEVC_EJOB_VERSION)
+		return job_bad("magic / version");
+	if ((job.data_ea & 15) || (job.data_dma & 15) || job.data_dma < job.data_size || job.data_size == 0 ||
+	    job.data_size > 0x7FFFFFF0u)
+		return job_bad("slice data address / size");
+	if ((job.rec_ea & 15) || (job.rec_cap & 15) || job.rec_pos > job.rec_cap || !job.rec_ea)
+		return job_bad("record buffer");
+	if ((job.bnd_ea & 127) || !job.bnd_ea || (job.cur_col_ea & 15) || !job.cur_col_ea ||
+	    (p->tmvp && ((job.col_ea & 15) || !job.col_ea)))
+		return job_bad("boundary state / TMVP addresses");
+	if (p->pic_w < 8 || p->pic_w > HEVC_MAX_W || p->pic_h < 8 || p->pic_h > HEVC_MAX_H || p->log2_ctb < 4 ||
+	    p->log2_ctb > 6 || p->log2_min_cb < 3 || p->log2_min_cb > p->log2_ctb || p->log2_min_tb < 2 ||
+	    p->log2_min_tb > p->log2_max_tb || p->log2_max_tb > 5 || p->log2_max_tb > p->log2_ctb ||
+	    p->pic_w_ctb != (p->pic_w + (1 << p->log2_ctb) - 1) >> p->log2_ctb ||
+	    p->pic_h_ctb != (p->pic_h + (1 << p->log2_ctb) - 1) >> p->log2_ctb ||
+	    p->pic_size_ctb != (uint32_t)p->pic_w_ctb * p->pic_h_ctb || (p->pic_w_ctb << (p->log2_ctb - 4)) > HEVC_NBW_SAO)
+		return job_bad("picture geometry");
+	if (job.col_w != (uint32_t)(p->pic_w + 15) / 16 || job.col_h != (uint32_t)(p->pic_h + 15) / 16)
+		return job_bad("TMVP array size");
+	if (p->segment_addr >= p->pic_size_ctb || job.se.slice_addr_rs != p->segment_addr ||
+	    job.slice_idx >= HEVC_MAX_SLICES || job.n_entry != p->num_entry_points || job.n_entry > HEVC_MAX_ENTRY ||
+	    p->slice_type > HEVC_SLICE_I || p->slice_qp > 51 || p->init_type > 2 || p->num_ref_idx[0] > HEVC_MAX_REFS ||
+	    p->num_ref_idx[1] > HEVC_MAX_REFS || (p->slice_type != HEVC_SLICE_I &&
+	    (p->max_num_merge_cand < 1 || p->max_num_merge_cand > 5)) || p->diff_cu_qp_delta_depth > p->log2_ctb - 3)
+		return job_bad("slice parameters");
+	for (uint32_t i = 0; i < job.n_entry; i++)
+		if (job.entry[i] <= (i ? job.entry[i - 1] : 0) || job.entry[i] >= job.data_size)
+			return job_bad("entry points");
+	return HEVC_ERES_OK;
+}
+
+static int run_job(void)
+{
+	hevc_ctu_out out;
+	int status, r;
+
+	if ((status = job_check()) != HEVC_ERES_OK) {
+		bnd_ok = 0;
+		return status;
+	}
+	ticks_wait_data = ticks_wait_rec = ticks_wait_col = ticks_wait_bnd = 0;
+	if (job.flags & HEVC_EJOB_COLD) {
+		memset(&hevc_nbw, 0x5A, sizeof(hevc_nbw)); /* a fresh SPE's window: garbage */
+		bnd_ok = 0;
+	}
+	hevc_nbw_slice(&hevc_nbw, job.prm.pic_w, job.prm.pic_h, job.prm.log2_ctb, job.prm.pic_w_ctb, job.prm.log2_min_tb,
+	               job.prm.log2_parallel_merge_level, job.prm.segment_addr, &job.se);
+	hevc_nbw.col_on = job.prm.tmvp;
+	hevc_nbw.col = colin[0];
+	src_start(job.data_ea, job.data_size, job.data_dma);
+	rec_start();
+	col_pf = -1;
+	if (!(job.flags & HEVC_EJOB_FIRST) &&
+	    !(bnd_ok && bnd_pic == job.pic_seq && bnd_slice + 1 == job.slice_idx && bnd_next == job.prm.segment_addr))
+		bnd_dma(0);                              /* the window state of the slice segments before, from main memory */
+	bnd_ok = 0;
+	memset(&err, 0, sizeof(err));
+	memset(&out, 0, sizeof(out));
+	r = hevc_ctu_parse_window(&job.prm, &job.se, job.entry, job.data_size, (int)job.slice_idx, &out, &err);
+	rec_finish();
+	wait_tags(3u << TAG_COLIN | 3u << TAG_COLOUT | ((1u << RING_SLOTS) - 1) << TAG_RING);
+	if (r == 0 && job.prm.segment_addr + out.num_ctb < job.prm.pic_size_ctb) {
+		/* a slice segment follows in this picture: the window's state for it */
+		hevc_nbw_keep_right(&hevc_nbw);
+		bnd_dma(1);
+		bnd_ok = 1;
+		bnd_pic = job.pic_seq;
+		bnd_slice = job.slice_idx;
+		bnd_next = job.prm.segment_addr + out.num_ctb;
+	}
+	res.num_ctb = out.num_ctb;
+	res.ctus = out.ctus;
+	res.cus = out.cus;
+	res.tus = out.tus;
+	res.coded_sb = out.coded_sb;
+	res.bins_ctx = out.bins_ctx;
+	res.bins_bypass = out.bins_bypass;
+	res.bins_term = out.bins_term;
+	res.ctu_rec_max = ctu_rec_max;
+	res.ticks_wait_data = ticks_wait_data;
+	res.ticks_wait_rec = ticks_wait_rec;
+	res.ticks_wait_col = ticks_wait_col;
+	res.ticks_wait_bnd = ticks_wait_bnd;
+	if (r < 0)
+		return out_full ? HEVC_ERES_REC_FULL : HEVC_ERES_PARSE;
+	return HEVC_ERES_OK;
+}
+
+/* ---- the local store: cleared at the start (the console does not clear it), the stack's lowest point ---------- */
+#ifdef __SPU__
+extern char __bss_start[], _end[];
+static uint32_t stack_low;
+
+static __attribute__((noinline)) void clear_local_store(void)
+{
+	char *top = (char *)__builtin_frame_address(0) - 4096;
+
+	memset(__bss_start, 0, (size_t)(_end - __bss_start));
+	if (top > _end)
+		memset(_end, 0, (size_t)(top - _end));
+	stack_low = (uint32_t)(uintptr_t)top;
+}
+
+/* the stack has reached below stack_low when the cleared area under it holds anything but zeros there */
+static void stack_scan(void)
+{
+	const vec_uint4 *p = (const vec_uint4 *)(((uintptr_t)_end + 15) & ~(uintptr_t)15);
+	const vec_uint4 *lim = (const vec_uint4 *)(uintptr_t)stack_low;
+
+	while (p < lim && !spu_extract(spu_orx(*p), 0))
+		p++;
+	stack_low = (uint32_t)(uintptr_t)p;
+	res.stack_low = stack_low;
+	res.ls_end = (uint32_t)(uintptr_t)_end;
+}
+#else
+static void clear_local_store(void)          /* (the Mac simulation: statics start as zeros) */
+{
+}
+
+static void stack_scan(void)
+{
+}
+#endif
+
+/* ---- the program ------------------------------------------------------------------------------------------------ */
+static uint32_t jobs, t_done, t_answer;
+
+/* one job: its address ea out of the mailbox at decrementer start; the answer thrown */
+static void spe_take_job(uint64_t ea, uint32_t start)
+{
+	uint32_t status, end;
+
+	jobs++;
+	if (ea % 16 != 0) {                          /* a DMA from there would stop the SPU with an alignment exception */
+		spu_thread_throw_event(THP_EVENT_PORT, THP_ANSWER(0, HEVC_ERES_BAD_ADDR), 0);
+		t_done = spu_read_decrementer();
+		return;
+	}
+	mfc_get(&job, ea, HEVC_EJOB_HEAD, TAG_JOB, 0, 0);
+	wait_tags(1u << TAG_JOB);
+	if (job.result_ea % 128 != 0 || job.result_ea == 0) {
+		spu_thread_throw_event(THP_EVENT_PORT, THP_ANSWER(job.seq, HEVC_ERES_BAD_ADDR), 0);
+		t_done = spu_read_decrementer();
+		return;
+	}
+	if (job.n_entry && job.n_entry <= HEVC_MAX_ENTRY) {
+		mfc_get(job.entry, ea + HEVC_EJOB_HEAD, (job.n_entry * 4 + 15) & ~15u, TAG_JOB, 0, 0);
+		wait_tags(1u << TAG_JOB);
+	}
+	memset(&res, 0, sizeof(res));
+	res.ticks_idle = t_done - start;
+	status = (uint32_t)run_job();
+	end = spu_read_decrementer();
+	res.magic = HEVC_ERES_MAGIC;
+	res.seq = job.seq;
+	res.status = status;
+	res.code = err.code;
+	memcpy(res.msg, err.msg, sizeof(res.msg) - 1);
+	res.ticks_total = start - end;               /* the decrementer counts down */
+	res.ticks_answer = t_answer;
+	res.jobs = jobs;
+	stack_scan();
+	mfc_put(&res, job.result_ea, sizeof(res), TAG_JOB, 0, 0);
+	wait_tags(1u << TAG_JOB);                    /* everything of the job is in main memory before the answer */
+	/* thrown, not sent: send_event would wait for lv2's reply in the inbound mailbox */
+	spu_thread_throw_event(THP_EVENT_PORT, THP_ANSWER(job.seq, status), res.ticks_total);
+	t_done = spu_read_decrementer();
+	t_answer = end - t_done;
+}
+
+int main(uint64_t arg1, uint64_t arg2, uint64_t arg3, uint64_t arg4)
+{
+	(void)arg1;
+	(void)arg2;
+	(void)arg3;
+	(void)arg4;
+	clear_local_store();
+	/* on the console the decrementer only runs once written (TEE PS3 Live, 2026-11-04) */
+	spu_write_decrementer(0xFFFFFFFFu);
+	hevc_ctu_tables();
+	t_done = spu_read_decrementer();
+	for (;;) {
+		const uint32_t ea = spu_read_in_mbox();
+
+		if (ea == 0)
+			break;                               /* the stop word */
+		spe_take_job(ea, spu_read_decrementer());
+	}
+	spu_thread_exit((int)jobs);
+	return 0;
+}

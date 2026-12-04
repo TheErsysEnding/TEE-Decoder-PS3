@@ -1,0 +1,154 @@
+# perf-pics.txt - G3 of leaf 2.7 (perf.mjs, perf_ui on the fixture's hdd-perf): the Bilder tab in a folder of 500
+# pictures - scrolled down 30 rows and back, its thumbnails made meanwhile, the textures of the cards far off screen
+# freed - and the viewer on the 12-megapixel photo, fitted and zoomed: each for more than 600 frames (10 s at
+# 59.94 Hz, on perf_ui's virtual clock).
+wait 17000                # the start screen (perf_ui: again until it has had its 600 frames - about 13.2 s; a key
+                          # before then would cut one short), then home
+wait 1000                 # home (focus Galerie)
+press ok                  # the gallery: Videos (empty)
+wait 900
+press r1
+wait 600
+press r1                  # Bilder: Viele Bilder (1/2), Costa Rica.jpg (2/2)
+wait 2000
+press ok                  # Viele Bilder: 500 pictures
+wait 2500
+press down                # down the folder, a row at a time
+wait 400
+press down
+wait 400
+press down
+wait 400
+press down
+wait 400
+press down
+wait 400
+press down
+wait 400
+press down
+wait 400
+press down
+wait 400
+press down
+wait 400
+press down
+wait 400
+press down
+wait 400
+press down
+wait 400
+press down
+wait 400
+press down
+wait 400
+press down
+wait 400
+press down
+wait 400
+press down
+wait 400
+press down
+wait 400
+press down
+wait 400
+press down
+wait 400
+press down
+wait 400
+press down
+wait 400
+press down
+wait 400
+press down
+wait 400
+press down
+wait 400
+press down
+wait 400
+press down
+wait 400
+press down
+wait 400
+press down
+wait 400
+press down
+wait 400
+wait 1500
+press up                  # and back up: the thumbnails again (the cache)
+wait 400
+press up
+wait 400
+press up
+wait 400
+press up
+wait 400
+press up
+wait 400
+press up
+wait 400
+press up
+wait 400
+press up
+wait 400
+press up
+wait 400
+press up
+wait 400
+press up
+wait 400
+press up
+wait 400
+press up
+wait 400
+press up
+wait 400
+press up
+wait 400
+press up
+wait 400
+press up
+wait 400
+press up
+wait 400
+press up
+wait 400
+press up
+wait 400
+press up
+wait 400
+press up
+wait 400
+press up
+wait 400
+press up
+wait 400
+press up
+wait 400
+press up
+wait 400
+press up
+wait 400
+press up
+wait 400
+press up
+wait 400
+press up
+wait 400
+wait 1500
+press back                # Bilder (focus Viele Bilder)
+wait 900
+press right               # Costa Rica.jpg (2/2)
+wait 600
+press ok                  # the viewer, fitted
+wait 11000
+press r1
+press r1                  # zoomed in (the window in view decoded again)
+wait 11000
+press l1
+press l1
+wait 900
+press back                # the gallery
+wait 900
+press back                # home
+wait 1500
+end

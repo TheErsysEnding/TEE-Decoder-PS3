@@ -1,0 +1,16 @@
+# shots-empty.txt - G1 of leaf 2.4: an empty library (the fixture's hdd-empty: TEE_mediaplayer with its three
+# folders and nothing in them) - home's gallery card and the three tabs' empty states, which say where to put files.
+wait 3200
+shot 45-home-empty.png
+press ok                  # the gallery
+wait 1300
+shot 46-empty-videos.png
+press r1
+wait 1000
+shot 47-empty-music.png
+press r1
+wait 1000
+shot 48-empty-pictures.png
+press back
+wait 900
+end

@@ -1,0 +1,89 @@
+# nav3.txt - G2 of leaf 2.4 (nav.mjs): the live library and the music's rules, on a small library of its own
+# (build/nav/lib3, made by nav.mjs: three videos, the album Nachtfahrt with short titles - nav3-info.tsv - and a
+# picture). nav.mjs puts a video into the library when the home screen first shows its counts, and another when the
+# gallery first shows its videos; each must show up within 3 s. Every key press is an action with its sound; the tags
+# (E1) ... name the presses nav.mjs checks the music's answer to.
+wait 7000                 # home: the first video arrives (the note "1 neues Video")
+press ok                  # the gallery: Videos - the second video arrives
+wait 6000
+press r1                  # Musik
+wait 900
+press ok                  # Nachtfahrt
+wait 900
+press down
+press down                # 03 Interlude
+wait 300
+press ok                  # (E1) plays 3/6 Interlude
+wait 1200
+press r1                  # (E2) 4/6 Neonregen
+wait 1000
+press l1                  # (E3) a second into it: back to 3/6 Interlude; at its end (5 s) 4/6 Neonregen (E4)
+wait 6500
+wait 4000                 # 4 s into Neonregen
+press l1                  # (E5) its start again
+wait 600
+press triangle            # (E6) shuffle on: Neonregen plays on as 1/6 of a new order
+wait 600
+press r1                  # (E7) the order's titles one after the other ...
+wait 400
+press r1                  # (E7)
+wait 400
+press r1                  # (E7)
+wait 400
+press r1                  # (E7)
+wait 400
+press r1                  # (E7) ... 6/6: every title once
+wait 600
+press square              # (E8) repeat all: 6/6 ends, 1/6 of a new order, not the title just heard
+wait 9800
+press square              # (E9) repeat one: the title ends, the same again
+wait 9800
+press square              # repeat off
+wait 300
+press triangle            # shuffle off
+wait 600
+press back                # (E11a) music -> gallery: the music plays on
+wait 1000
+press back                # Nachtfahrt -> Musik
+wait 700
+press back                # (E11b) gallery -> home: the music plays on
+wait 1000
+press start               # (E11c) START on home: pause
+wait 600
+press start               # (E11d) on again
+wait 600
+press ok                  # the gallery (Musik)
+wait 1000
+press ok                  # Nachtfahrt
+wait 900
+press down
+press down
+press down
+press down
+press down                # 06 Outro (6/6)
+wait 300
+press ok                  # (E10) plays 6/6 (the music player), shuffle and repeat off: at its end (5 s) the queue ends
+wait 7500
+press back                # music -> gallery (Nachtfahrt)
+wait 900
+press up                  # 05 Kilometer
+wait 300
+press ok                  # it plays (the music player)
+wait 1200
+press back                # music -> gallery: the music plays on
+wait 900
+press back                # Nachtfahrt -> Musik
+wait 700
+press l1                  # Videos
+wait 900
+press ok                  # (E12) the first video: the music stops
+wait 2500
+press back                # player -> gallery
+wait 1200
+press back                # gallery -> home
+wait 900
+press back                # the quit dialog
+wait 600
+press ok                  # Ja: the app ends
+wait 1500
+end

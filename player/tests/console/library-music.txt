@@ -1,0 +1,10 @@
+# TEE Media Player PS3 - console run "music": the album the queue test plays (the same files as library-library.txt's
+# "Album Opus", put --skip-same: nothing is sent twice). Test content lives in folders named "TEE Test";
+# ps3_library.sh move-out takes it away again (nothing on the console is deleted).
+put | audio/snd_opus_ogg_128k_st48.opus | audio/TEE Test/Album Opus | 01 Opus 128k.opus
+put | audio/snd_opus_webm_256k_st48.webm | audio/TEE Test/Album Opus | 02 Opus WebM 256k.webm
+put | audio/snd_aac_m4a_256k_st44_at.m4a | audio/TEE Test/Album Opus | 03 AAC 256k.m4a
+put | audio/snd_wav_s16_st44.wav | audio/TEE Test/Album Opus | 04 WAV CD.wav
+put | audio/snd_mp3_320k_st44.mp3 | audio/TEE Test/Album Opus | 05 MP3 320k.mp3
+put | audio/snd_flac_24_st96.flac | audio/TEE Test/Album Opus | 06 FLAC 24 Bit 96k.flac
+put | audio/snd_vorbis_ogg_256k_st44.ogg | audio/TEE Test/Album Opus | 07 Vorbis 256k.ogg

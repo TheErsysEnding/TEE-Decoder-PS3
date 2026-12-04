@@ -1,0 +1,21 @@
+# TEE Media Player PS3 - console run "pictures": the pictures the viewer goes through, in a folder of their own (the
+# VIEW entries of playlist-pictures.txt open it, so that TEE's own pictures in bilder/ do not change the order): the
+# 12-megapixel photo, the same photo EXIF-rotated, a progressive JPEG and an RGBA PNG of 12 megapixels (the module's
+# most memory a megapixel), an 8000 x 8000 JPEG 4:2:0 (64 MP, its largest: about 100 MB while decoded), a 6000 x 4000
+# PNG RGB (24 MP: refused, more than the module's budget), an animated GIF (its first picture), a BMP, a cut-off JPEG
+# (refused: "Bild ist beschädigt"), a 9000 x 9000 JPEG (refused: more than 64 MP) and an 8000 x 8000 JPEG 4:4:4
+# (refused: more than the budget). And three minutes of music for the slideshow with music (mklong.sh).
+# FILE in ~/Library/Caches/tee-player-media (mkimages.sh, mklong.sh); ps3_library.sh put --skip-same; move-out takes
+# it away.
+put | images/photo_12mp.jpg | bilder/TEE Test/Bilder-Lauf | 01 Foto 12 MP.jpg
+put | images/photo_12mp_o6.jpg | bilder/TEE Test/Bilder-Lauf | 02 Foto 12 MP gedreht.jpg
+put | images/jpegprog420_4000x3000.jpg | bilder/TEE Test/Bilder-Lauf | 03 Progressiv 4000x3000.jpg
+put | images/png_rgba_4000x3000.png | bilder/TEE Test/Bilder-Lauf | 04 PNG RGBA 4000x3000.png
+put | images/jpeg420_8000x8000.jpg | bilder/TEE Test/Bilder-Lauf | 05 JPEG 8000x8000.jpg
+put | images/chart_6000x4000.png | bilder/TEE Test/Bilder-Lauf | 06 Testbild 6000x4000.png
+put | images/gif_anim_320x240.gif | bilder/TEE Test/Bilder-Lauf | 07 Animation.gif
+put | images/bmp24_1920x1080.bmp | bilder/TEE Test/Bilder-Lauf | 08 BMP 1920x1080.bmp
+put | images/trunc50.jpg | bilder/TEE Test/Bilder-Lauf | 09 Kaputt.jpg
+put | images/jpeg420_9000x9000.jpg | bilder/TEE Test/Bilder-Lauf | 10 Zu gross 9000x9000.jpg
+put | images/jpeg444_8000x8000.jpg | bilder/TEE Test/Bilder-Lauf | 11 JPEG 444 8000x8000.jpg
+put | console/long_opus_128k_st48.opus | audio/TEE Test/Diashow-Musik | 01 Lang Opus 128k.opus

@@ -1,0 +1,13 @@
+# TEE Media Player PS3 - console run "probe": the containers opened in a thread of their own with the demuxer's steps
+# in the log (PROBE entries, src/ui/ui_test.c) - a file the demuxer stands still on is logged as STUCK while the app
+# goes on and ends by itself. First in a fresh app, then after the two VP9 files of the run that stood still on
+# 2 Dec 2026 (opening mkv_hevc_opus.mkv). The run: run_console.sh probe.
+HOME 2
+PROBE /dev_hdd0/tmp/teemp/media/mkv_hevc_opus.mkv 15
+PROBE /dev_hdd0/tmp/teemp/media/mkv_hevc_aac51.mkv 15
+PROBE /dev_hdd0/tmp/teemp/media/mkv_nocues.mkv 15
+PROBE /dev_hdd0/tmp/teemp/media/webm_vp9_opus.webm 15
+/dev_hdd0/tmp/teemp/media/webm_vp9_opus.webm 12
+/dev_hdd0/tmp/teemp/media/webm_vp9_only.webm 10
+PROBE /dev_hdd0/tmp/teemp/media/mkv_hevc_opus.mkv 15
+HOME 2

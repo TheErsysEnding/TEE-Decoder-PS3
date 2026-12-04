@@ -1,0 +1,21 @@
+# TEE Media Player PS3 - console run "pictures": the pictures on the console's PPU - the gallery's Bilder tab making
+# its thumbnails (the first visit: decoded and cached; the log's "ui: thumbs:" lines give each one's time), then the
+# viewer through library-pictures.txt's eleven pictures (VIEW: the picture's folder is the viewer's list - TEE's own
+# pictures in bilder/ do not change the order): each decode's time and memory ("ui: viewer:" lines), the textures'
+# upload (the most microseconds a frame), the refused ones with their reasons; then zoom, pan, the info panel and the
+# slideshow on the 12-megapixel photo; then VP9 1440p60 Elden for 50 s right after the pictures (the decoder's picture
+# buffers must fit as after the start - the pictures' memory goes back; no picture is decoded while it plays); then
+# the largest pictures right after the video (the player keeps its picture block for the next video - up to 146 MB -
+# and gives it back when a picture needs the memory: the log's "vdec: the picture block ... goes back"); then the
+# slideshow through all eleven with music playing beside it (MUSIC ... KEEP: the VIEW lines give the music's position
+# every second - a second it moved less than 0.9 s counts as a gap, summary.mjs); home again with the mini bar.
+# A screenshot stalls the UI thread for a moment: the times are generous. The format: src/ui/ui_test.c.
+# The run: run_console.sh pictures (the music: mklong.sh, once).
+HOME 40 OK@1 R1@3 R1@4 SHOT@20 SHOT@38
+VIEW "/dev_hdd0/TEE_mediaplayer/bilder/TEE Test/Bilder-Lauf/01 Foto 12 MP.jpg" 106 SHOT@8 RIGHT@10 SHOT@17 RIGHT@19 SHOT@27 RIGHT@29 SHOT@38 RIGHT@40 SHOT@56 RIGHT@58 SHOT@69 RIGHT@71 SHOT@74 RIGHT@76 SHOT@80 RIGHT@82 SHOT@85 RIGHT@87 SHOT@90 RIGHT@92 SHOT@95 LEFT@98 SHOT@101
+VIEW "/dev_hdd0/TEE_mediaplayer/bilder/TEE Test/Bilder-Lauf/01 Foto 12 MP.jpg" 70 SHOT@6 R1@8 SHOT@14 R1@16 SHOT@22 RIGHT@24 DOWN@25 SHOT@28 L1@30 L1@31 TRIANGLE@33 SHOT@35 TRIANGLE@37 START@39 SHOT@47 SHOT@55 SHOT@63
+/dev_hdd0/tmp/teemp/media/vp9_1440p60_elden.webm 50
+VIEW "/dev_hdd0/TEE_mediaplayer/bilder/TEE Test/Bilder-Lauf/03 Progressiv 4000x3000.jpg" 50 SHOT@10 RIGHT@12 SHOT@24 RIGHT@26 SHOT@44
+MUSIC "/dev_hdd0/TEE_mediaplayer/audio/TEE Test/Diashow-Musik/01 Lang Opus 128k.opus" 5 KEEP SHOT@3
+VIEW "/dev_hdd0/TEE_mediaplayer/bilder/TEE Test/Bilder-Lauf/01 Foto 12 MP.jpg" 80 START@3 SHOT@12 SHOT@45 SHOT@75
+HOME 8 SHOT@3

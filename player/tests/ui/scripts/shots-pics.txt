@@ -1,0 +1,66 @@
+# shots-pics.txt - G1 of leaf 2.7: the pictures - the Bilder tab with its thumbnails and the viewer - on a library of
+# every kind of picture (the fixture's hdd-pics: a 12-megapixel photo, the same photo turned by its EXIF orientation,
+# a portrait chart, a BMP, a GIF, a PNG with transparency, a 64-megapixel chart, a JPEG that breaks while decoded, a
+# text named .jpg, a picture too large to show). Run twice, in German and in English (shots.mjs: pics, pics-en), on
+# the real clock with TEE_IMAGE_DELAY="4000:Testchart": the 64-megapixel chart takes 4 s to decode, as a large
+# picture does on the console, so that the viewer's loading state is on the screen when its shot is taken.
+wait 3200                 # home
+press ok                  # the gallery (Videos: empty)
+wait 900
+press r1
+press r1                  # Bilder: 10 pictures, their thumbnails come (the cards in view first)
+wait 6500                 # (the chart's thumbnail takes its 4 s)
+shot 50-pics-thumbs.png
+press right
+press right
+press right               # Kaputt.jpg (4/10): its thumbnail failed - the warning and the reason
+wait 800
+shot 51-pics-broken.png
+press left
+press left
+press left                # Costa Rica.jpg (1/10)
+wait 500
+press ok                  # the viewer: the photo fitted (decoded at the display's size)
+wait 2200
+shot 52-viewer-landscape.png
+press triangle            # the info panel
+wait 800
+shot 53-viewer-info.png
+press triangle            # info off
+press r1
+press r1                  # zoom in twice
+wait 500
+press right               # pan right ...
+press down                # ... and down
+wait 2200                 # the part in view decoded again at the zoom's size (sharp)
+shot 54-viewer-zoom.png
+press l1
+press l1                  # fitted again
+wait 600
+press right               # Diagramm.png (2/10)
+wait 900
+press right               # Hochformat.jpg (3/10): 3000 x 4000 by its EXIF orientation
+wait 1800
+shot 55-viewer-portrait.png
+press start               # the slideshow
+wait 2500
+shot 56-viewer-slideshow.png
+press back                # the slideshow ends - back to the gallery at Hochformat.jpg
+wait 1300
+shot 57-pics-back.png
+press down                # Testchart 64 MP.jpg (8/10)
+wait 500
+press ok                  # the viewer: its decode takes 4 s - the thumbnail stretched, the spinner
+wait 1300
+shot 58-viewer-loading.png
+press back                # (the decode no longer wanted is stopped)
+wait 1000
+press right
+press right               # Zu groß.jpg (10/10)
+wait 500
+press ok                  # the viewer: refused, with the reason
+wait 1300
+shot 59-viewer-refused.png
+press back
+wait 1200
+end

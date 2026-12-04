@@ -1,0 +1,37 @@
+# TEE Media Player PS3 - console run "media": every test medium of tools/media/mkmedia.sh through the app's real
+# screens, with pauses, seeks (also past the end and in a file that cannot seek) and screenshots; the files the
+# player cannot play yet must fail with their reason. The format: src/ui/ui_test.c. The run: run_console.sh media.
+HOME 4 SHOT@2
+/dev_hdd0/tmp/teemp/media/webm_vp9_opus.webm 45 OK@3 SHOT@3.8 OK@5 RIGHT@6
+/dev_hdd0/tmp/teemp/media/webm_vp9_only.webm 45 TRIANGLE@1 SHOT@2.5
+/dev_hdd0/tmp/teemp/media/mkv_hevc_opus.mkv 45 OK@3 SHOT@3.8 OK@5 LEFT@7
+/dev_hdd0/tmp/teemp/media/mkv_hevc_aac51.mkv 45 SHOT@3
+/dev_hdd0/tmp/teemp/media/mp4_hevc_hvc1_aac.mp4 45 TRIANGLE@1 SHOT@3
+/dev_hdd0/tmp/teemp/media/mp4_hevc_hev1_aac.mp4 45 SHOT@3
+/dev_hdd0/tmp/teemp/media/mp4_vp9_opus.mp4 45 RIGHT@3 RIGHT@3.2 SHOT@4.2
+/dev_hdd0/tmp/teemp/media/fmp4_hevc4k_aac.mp4 45 TRIANGLE@1 SHOT@4 LEFT@6
+/dev_hdd0/tmp/teemp/media/fmp4_hevc_sidx.mp4 45 LEFT@3 SHOT@4
+/dev_hdd0/tmp/teemp/media/fmp4_hevc_noidx.mp4 45 RIGHT@2 SHOT@3
+/dev_hdd0/tmp/teemp/media/mp4_moov_end_64.mp4 45 SHOT@3 R1@5
+/dev_hdd0/tmp/teemp/media/ivf_vp9.ivf 45 SHOT@3 OK@4 OK@5.5
+/dev_hdd0/tmp/teemp/media/annexb_hevc.hevc 45 SHOT@3 RIGHT@8
+/dev_hdd0/tmp/teemp/media/annexb_vt.h265 45 SHOT@2
+/dev_hdd0/tmp/teemp/media/mp4_h264_aac.mp4 20
+/dev_hdd0/tmp/teemp/media/webm_av1_opus.webm 20
+/dev_hdd0/tmp/teemp/media/mp4_av1_ac3.mp4 20
+/dev_hdd0/tmp/teemp/media/mkv_hevc_ac3.mkv 45 SHOT@2
+/dev_hdd0/tmp/teemp/media/mkv_nocues.mkv 45 RIGHT@3 SHOT@4.5
+/dev_hdd0/tmp/teemp/media/mkv_lacing.mkv 45 SHOT@1
+/dev_hdd0/tmp/teemp/media/webm_live.webm 20 TRIANGLE@1 SHOT@4
+/dev_hdd0/tmp/teemp/media/mkv_dense.mkv 45 RIGHT@3 LEFT@6
+/dev_hdd0/tmp/teemp/media/fmp4_dense.mp4 45 RIGHT@3
+/dev_hdd0/tmp/teemp/media/annexb_dense.h265 45 SHOT@2
+/dev_hdd0/tmp/teemp/media/mov_hevc_aac.mov 45 SHOT@2
+/dev_hdd0/tmp/teemp/media/annexb_slices.hevc 45
+/dev_hdd0/tmp/teemp/media/mkv_hevc_main10.mkv 20
+/dev_hdd0/tmp/teemp/media/annexb_422.hevc 20
+/dev_hdd0/tmp/teemp/media/webm_vp9_profile2.webm 20
+/dev_hdd0/tmp/teemp/media/mkv_mpeg2.mkv 20
+/dev_hdd0/tmp/teemp/media/webm_audio_only.webm 20
+/dev_hdd0/tmp/teemp/media/avi_mpeg4.avi 20
+HOME 2 SHOT@1
